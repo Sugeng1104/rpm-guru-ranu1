@@ -396,7 +396,7 @@
   <!-- Tombol Hijau Tengah Bawah Dinamis Sesuai Modul dari siranuk/guru.html -->
   <section class="cta-bottom-bar" aria-label="Akses Modul Terpilih">
     <div id="moduleBadge" class="module-badge">Siap Membuka Portal RPM Guru Ranu 1</div>
-    <a id="btnLanjutkan" class="btn-continue-green" href="https://sugeng1104.github.io/rpm-guru-ranu1/">
+    <a id="btnLanjutkan" class="btn-continue-green" href="https://sugeng1104.github.io/rpm-guru-ranu1/rpm.html">
       <span id="btnLanjutkanText">Lanjutkan ke RPM Guru Ranu 1</span>
       <span class="btn-arrow" aria-hidden="true">→</span>
     </a>
@@ -411,7 +411,18 @@
 
 <script>
   (function () {
-    const TARGET_BASE_URL = "https://sugeng1104.github.io/rpm-guru-ranu1/";
+    const RPM_BASE_URL = "https://sugeng1104.github.io/rpm-guru-ranu1/";
+    const SIRANUK_NILAI_URL = "https://sugeng1104.github.io/siranuk/nilai-asesmen.html";
+
+    // Pemetaan otomatis URL tujuan untuk setiap modul
+    const MODULE_ROUTES = {
+      "1. CP-ATP": RPM_BASE_URL + "cp-atp.html",
+      "2. RPM": RPM_BASE_URL + "rpm.html",
+      "3. Jurnal Harian": RPM_BASE_URL + "jurnal-harian.html",
+      "4. Asesmen Diagnostik": RPM_BASE_URL + "asesmen-diagnostik.html",
+      "5. Nilai Asesmen": SIRANUK_NILAI_URL
+    };
+
     const params = new URLSearchParams(window.location.search);
     const modulParam = params.get("modul");
     const targetUrlParam = params.get("url");
@@ -425,15 +436,31 @@
       badgeEl.textContent = "Modul dipilih dari SIRANUK: " + namaModul;
       btnTextEl.textContent = "Lanjutkan ke " + namaModul;
 
-      if (targetUrlParam && targetUrlParam.trim() !== "") {
+      if (MODULE_ROUTES[namaModul]) {
+        btnEl.href = MODULE_ROUTES[namaModul];
+      } else if (targetUrlParam && targetUrlParam.trim() !== "") {
         btnEl.href = targetUrlParam.trim();
       } else {
-        btnEl.href = TARGET_BASE_URL;
+        // Fallback pencocokan berdasarkan kata kunci nama modul
+        const lower = namaModul.toLowerCase();
+        if (lower.includes("nilai")) {
+          btnEl.href = SIRANUK_NILAI_URL;
+        } else if (lower.includes("cp-atp") || lower.includes("cp atp")) {
+          btnEl.href = RPM_BASE_URL + "cp-atp.html";
+        } else if (lower.includes("jurnal")) {
+          btnEl.href = RPM_BASE_URL + "jurnal-harian.html";
+        } else if (lower.includes("diagnostik")) {
+          btnEl.href = RPM_BASE_URL + "asesmen-diagnostik.html";
+        } else if (lower.includes("rpm")) {
+          btnEl.href = RPM_BASE_URL + "rpm.html";
+        } else {
+          btnEl.href = RPM_BASE_URL + "rpm.html";
+        }
       }
     } else {
       badgeEl.textContent = "Portal Utama Perangkat Ajar Guru";
       btnTextEl.textContent = "Lanjutkan ke RPM Guru Ranu 1";
-      btnEl.href = TARGET_BASE_URL;
+      btnEl.href = RPM_BASE_URL + "rpm.html";
     }
   })();
 </script>

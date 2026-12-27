@@ -270,7 +270,7 @@
           <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold mb-1">Elemen Utama CP (otomatis terisi / dapat disesuaikan)</label>
-              <input id="atpElemen" type="text" placeholder="Contoh: Pemahaman IPAS" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium bg-slate-50" />
+              <input id="atpElemen" type="text" placeholder="Contoh: Pengukuran, Geometri, Analisis Data dan Peluang" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium bg-slate-50" />
             </div>
 
             <div>
@@ -289,11 +289,11 @@
           <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold mb-1 text-[#143b53]">Bab / Topik Fokus yang Akan Dibuat ATP</label>
-              <input id="atpBabFokus" type="text" placeholder="Contoh: Bab 1 Perubahan Wujud Zat & Siklus Air" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-xs font-medium bg-blue-50/40" />
+              <input id="atpBabFokus" type="text" placeholder="Contoh: Bab 4 Pengukuran Luas dan Volume, Bab 5 Bangun Datar, Bab 6 Piktogram dan Diagram Batang" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-xs font-medium bg-blue-50/40" />
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar (otomatis terisi jika modul terdeteksi)</label>
-              <input id="atpModulRingkasan" type="text" placeholder="Contoh: Bab 1 Perubahan Wujud Zat, Bab 2 Gaya dan Pengaruhnya..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+              <input id="atpModulRingkasan" type="text" placeholder="Contoh: Pengukuran luas dan volume, bangun datar, piktogram dan diagram batang..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
             </div>
           </div>
 
@@ -485,9 +485,6 @@
       detectMatchingModulAjar();
     }
 
-    /**
-     * Deteksi otomatis modul ajar yang sudah tercatat di sheet 'modul-ajar' / Drive
-     */
     function detectMatchingModulAjar() {
       const mapel = document.getElementById("atpMapel").value.toLowerCase().trim();
       const kelas = document.getElementById("atpKelas").value.toLowerCase().trim();
@@ -690,6 +687,7 @@
         try {
           const res = await fetch(GAS_CP_ATP_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "upload_cp",
               namaGuru: document.getElementById("inputNamaGuru").value.trim(),
@@ -734,6 +732,7 @@
         try {
           const res = await fetch(GAS_CP_ATP_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "upload_modul_ajar",
               namaGuru: document.getElementById("inputNamaGuru").value.trim(),
@@ -766,7 +765,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Modal Peringatan Modul Ajar Belum Tersedia
     function checkAndGenerateATP() {
       detectMatchingModulAjar();
       const hasLocalFile = document.getElementById("atpModulFile").files.length > 0;
@@ -800,7 +798,25 @@
     }
 
     /**
-     * PARSER RULE-BASED OTOMATIS (Fallback jika API Key belum disetel / offline)
+     * Ekstrak kata kunci bermakna dari input Bab / Topik Fokus
+     * agar fallback Rule-Based HANYA mengaktifkan materi yang sesuai.
+     */
+    function extractFocusKeywords(babFokus) {
+      if (!babFokus) return [];
+      const stopWords = new Set([
+        "bab", "dan", "yang", "di", "ke", "dari", "pada", "untuk", "dengan",
+        "dalam", "adalah", "atau", "serta", "tentang", "materi", "topik",
+        "semester", "kelas", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"
+      ]);
+      return babFokus
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 4 && !stopWords.has(w));
+    }
+
+    /**
+     * PARSER RULE-BASED OTOMATIS (Sudah Diperbaiki dengan Filter Kata Kunci Bab Fokus)
      */
     function buildRuleBasedATP(params) {
       const { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, modulRingkasan, babFokus } = params;
@@ -815,26 +831,38 @@
         `Menyelesaikan permasalahan sederhana terkait ${mapel}`
       ];
 
+      const keywords = extractFocusKeywords(babFokus);
+      const hasFocusFilter = keywords.length > 0;
       const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const fokusNote = babFokus ? ` sesuai fokus ${babFokus}` : "";
+
+      // Cek apakah ada klausa yang cocok dengan kata kunci Bab Fokus
+      const matchFlags = clauses.map(clause => {
+        if (!hasFocusFilter) return true;
+        const low = clause.toLowerCase();
+        return keywords.some(kw => low.includes(kw));
+      });
+      const anyMatch = matchFlags.some(Boolean);
+
       const barisTp = [];
       const activeItems = [];
-      const fokusNote = babFokus ? ` sesuai fokus ${babFokus}` : "";
 
       clauses.forEach((clause, idx) => {
         const reg = capitalize(clause);
         let adj = reg;
         let ras = `Digunakan secara utuh${fokusNote}`;
 
-        if (kompetensi === "25%") {
+        // Jika filter aktif dan ada yang cocok, nonaktifkan yang DI LUAR fokus bab
+        if (hasFocusFilter && anyMatch && !matchFlags[idx]) {
+          adj = "(Tidak digunakan)";
+          ras = `Materi tidak digunakan pada alur ini karena berada di luar cakupan ${babFokus} / dialokasikan ke semester lain agar beban belajar seimbang.`;
+        } else if (kompetensi === "25%") {
           if (/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i.test(reg)) {
             adj = reg.replace(/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i, "Mengidentifikasi");
             ras = `Penyesuaian kedalaman kompetensi diturunkan menjadi level 'mengidentifikasi' (unistruktural) berdasarkan asesmen diagnostik 25%${fokusNote}.`;
           } else if (/^mengklasifikasikan|^membedakan/i.test(reg)) {
             adj = reg.replace(/^mengklasifikasikan|^membedakan/i, "Menyebutkan");
             ras = `Penyesuaian kedalaman kompetensi diturunkan agar sesuai kesiapan belajar siswa (25%)${fokusNote}.`;
-          } else if (idx > 2 && clauses.length > 4) {
-            adj = "(Tidak digunakan)";
-            ras = `Materi diprioritaskan di tahap lanjutan agar fokus pada kompetensi esensial di lingkungan ${lokasi}.`;
           } else {
             adj = `${reg} dengan pendampingan media konkret.`;
             ras = `Digunakan secara bertahap dengan bimbingan intensif${fokusNote}.`;
@@ -846,9 +874,6 @@
           } else if (/^mengklasifikasikan/i.test(reg)) {
             adj = reg.replace(/^mengklasifikasikan/i, "Mengidentifikasi");
             ras = `Materi direduksi dan dikontekstualisasikan pada lingkup ${lokasi}${fokusNote}.`;
-          } else if (idx > 4 && clauses.length > 6) {
-            adj = "(Tidak digunakan)";
-            ras = "Materi dialokasikan ke semester berikutnya agar beban belajar seimbang.";
           } else {
             ras = `Disesuaikan dengan konteks ${lokasi} melalui scaffolding terstruktur${fokusNote}.`;
           }
@@ -989,12 +1014,15 @@
       const params = { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, babFokus, modulRingkasan, modulFileName, modulFileUrl };
 
       btn.disabled = true;
+      engineStatus.className = "text-xs font-bold text-emerald-700";
       engineStatus.textContent = "⏳ Membaca Modul Ajar & menyusun ATP Transisi...";
 
       let usedGemini = false;
+      let fallbackReason = "";
       try {
         const res = await fetch(GAS_CP_ATP_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "generate_atp",
             mataPelajaran: mapel,
@@ -1019,15 +1047,18 @@
           renderATPTable(json.data, params, "✨ AI Gemini");
           engineStatus.textContent = "✅ Berhasil disusun dengan Gemini API" + (modulFileName ? ` (acuan: ${modulFileName})` : ".");
           usedGemini = true;
+        } else {
+          fallbackReason = json.message || "Respons Gemini beralih ke fallback.";
         }
       } catch (err) {
-        // Otomatis fallback ke Rule-Based
+        fallbackReason = err.message || "Koneksi ke Web App gagal.";
       }
 
       if (!usedGemini) {
         const rbData = buildRuleBasedATP(params);
-        renderATPTable(rbData, params, "⚙️ Rule-Based Otomatis");
-        engineStatus.textContent = "✅ Berhasil disusun menggunakan mode Rule-Based Otomatis.";
+        renderATPTable(rbData, params, "⚙️ Rule-Based Otomatis (Terfilter Bab Fokus)");
+        engineStatus.className = "text-xs font-bold text-amber-700";
+        engineStatus.textContent = `ℹ️ Mode Rule-Based aktif (${fallbackReason})`;
       }
 
       btn.disabled = false;
@@ -1040,6 +1071,7 @@
       try {
         const res = await fetch(GAS_CP_ATP_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "save_atp",
             namaGuru: document.getElementById("inputNamaGuru").value.trim(),

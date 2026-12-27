@@ -51,10 +51,10 @@
       vertical-align: middle;
     }
     .atp-table td {
-      padding: 10px 8px;
+      padding: 9px 8px;
       border: 1px solid #94a3b8;
       vertical-align: top;
-      line-height: 1.5;
+      line-height: 1.48;
     }
     @media print {
       header, .no-print { display: none !important; }
@@ -77,7 +77,7 @@
             1. CP-ATP — SIRANUK SDN Ranuklindungan I
           </h1>
           <p class="text-[11px] text-[#526c78] leading-tight">
-            Unggah CP, Modul Ajar & Penyusunan ATP 1 Semester (Permendikdasmen No. 13 Tahun 2025)
+            Unggah CP, Modul Ajar & Generator ATP Transisi Hybrid (Permendikdasmen No. 13 Tahun 2025)
           </p>
         </div>
       </div>
@@ -201,7 +201,7 @@
     <!-- TAB 3: BUAT ATP 1 SEMESTER -->
     <section id="tab-atp" class="tab-panel hidden space-y-5">
       <div class="card-panel p-5 sm:p-6 no-print">
-        <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-1">Generator ATP Transisi 1 Semester</h3>
+        <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-1">Generator ATP Transisi 1 Semester (Hybrid AI + Rule-Based)</h3>
         <p class="text-xs text-[#526c78] mb-5">Alokasi JP otomatis mengacu pada <strong>Permendikdasmen Nomor 13 Tahun 2025</strong> (1 JP = 35 menit; Kelas I–V: 18 minggu/smt, Kelas VI: 16 minggu/smt).</p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -263,15 +263,13 @@
             <p id="jpBreakdownText" class="text-[11px] text-[#096b58] font-semibold mt-1"></p>
           </div>
 
-          <!-- BARIS BARU: ELEMEN UTAMA CP (KIRI) & UNGGAH MODUL AJAR (KANAN) -->
+          <!-- ELEMEN UTAMA CP (KIRI) & UNGGAH MODUL AJAR (KANAN) -->
           <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Kiri: Elemen Utama CP -->
             <div>
               <label class="block text-xs font-bold mb-1">Elemen Utama CP (otomatis terisi / dapat disesuaikan)</label>
-              <input id="atpElemen" type="text" placeholder="Contoh: Pemahaman IPAS; Keterampilan Proses" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium bg-slate-50" />
+              <input id="atpElemen" type="text" placeholder="Contoh: Pemahaman IPAS" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium bg-slate-50" />
             </div>
 
-            <!-- Kanan: Unggah Modul Ajar -->
             <div>
               <label class="block text-xs font-bold mb-1 text-[#096b58]">Unggah Modul Ajar (disimpan ke Drive & sheet <code>modul-ajar</code>)</label>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -284,9 +282,8 @@
             </div>
           </div>
 
-          <!-- Opsional: Ringkasan / Fokus Materi dari Modul Ajar -->
           <div class="md:col-span-3">
-            <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar yang Diberikan ke Murid (opsional, memperkaya narasi ATP)</label>
+            <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar yang Diberikan ke Murid (opsional, memperkaya analisis AI)</label>
             <input id="atpModulRingkasan" type="text" placeholder="Contoh: Bab 1 Perubahan Wujud Zat & Siklus Air, Bab 2 Gaya dan Pengaruhnya terhadap Benda..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
           </div>
 
@@ -297,20 +294,24 @@
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-3">
-          <button type="button" onclick="generateATP()" class="bg-[#096b58] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow inline-flex items-center gap-2">
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" id="btnGenerateAtp" onclick="generateATP()" class="bg-[#096b58] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow inline-flex items-center gap-2">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Susun ATP Transisi & Narasi
           </button>
           <a href="asesmen-diagnostik.html" class="bg-blue-50 hover:bg-blue-100 text-[#143b53] border border-blue-200 font-bold text-xs px-4 py-3 rounded-xl inline-flex items-center gap-2">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i> Lihat Asesmen Diagnostik
           </a>
+          <span id="atpEngineStatus" class="text-xs font-bold text-emerald-700"></span>
         </div>
       </div>
 
       <!-- HASIL OUTPUT ATP SESUAI REFERENSI LAMPIRAN -->
       <div id="atpOutputCard" class="hidden card-panel p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4 no-print">
-          <h4 class="text-base font-extrabold text-[#096b58]">Hasil Alur Tujuan Pembelajaran (Format Referensi Transisi)</h4>
+          <div class="flex items-center gap-2">
+            <h4 class="text-base font-extrabold text-[#096b58]">Hasil Alur Tujuan Pembelajaran Transisi</h4>
+            <span id="atpModeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
+          </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="saveATPToDrive()" id="btnSaveAtp" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
               💾 Simpan ke Drive & Rekap CP-ATP
@@ -325,7 +326,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: RIWAYAT REKAP CP-ATP -->
+    <!-- TAB 4: RIWAYAT REKAP CP-ATP & MODUL AJAR -->
     <section id="tab-rekap" class="tab-panel hidden card-panel p-5 sm:p-6 space-y-6">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-3">Riwayat Unggahan & ATP (Sheet Rekap CP-ATP)</h3>
@@ -376,90 +377,13 @@
     const GAS_CP_ATP_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
 
     // Basis data alokasi waktu resmi Permendikdasmen Nomor 13 Tahun 2025
-    // Format: [Intrakurikuler/Smt, Kokurikuler/Smt, Total JP/Smt]
     const JP_MATRIX = {
-      "Kelas 1": {
-        weeks: 18,
-        mapel: {
-          "AGAMA": [54, 18, 72],
-          "Pendidikan Pancasila": [72, 18, 90],
-          "Bahasa Indonesia": [126, 18, 144],
-          "Matematika": [72, 18, 90],
-          "PJOK": [54, 18, 72],
-          "SENI": [54, 18, 72],
-          "Bahasa Jawa": [36, 0, 36]
-        }
-      },
-      "Kelas 2": {
-        weeks: 18,
-        mapel: {
-          "AGAMA": [54, 18, 72],
-          "Pendidikan Pancasila": [72, 18, 90],
-          "Bahasa Indonesia": [144, 18, 162],
-          "Matematika": [90, 18, 108],
-          "PJOK": [54, 18, 72],
-          "SENI": [54, 18, 72],
-          "Bahasa Jawa": [36, 0, 36]
-        }
-      },
-      "Kelas 3": {
-        weeks: 18,
-        mapel: {
-          "AGAMA": [54, 18, 72],
-          "Pendidikan Pancasila": [72, 18, 90],
-          "Bahasa Indonesia": [108, 18, 126],
-          "Matematika": [90, 18, 108],
-          "IPAS": [90, 18, 108],
-          "PJOK": [54, 18, 72],
-          "SENI": [54, 18, 72],
-          "Bahasa Inggris": [36, 0, 36],
-          "Bahasa Jawa": [36, 0, 36]
-        }
-      },
-      "Kelas 4": {
-        weeks: 18,
-        mapel: {
-          "AGAMA": [54, 18, 72],
-          "Pendidikan Pancasila": [72, 18, 90],
-          "Bahasa Indonesia": [108, 18, 126],
-          "Matematika": [90, 18, 108],
-          "IPAS": [90, 18, 108],
-          "PJOK": [54, 18, 72],
-          "SENI": [54, 18, 72],
-          "Bahasa Inggris": [36, 0, 36],
-          "Bahasa Jawa": [36, 0, 36]
-        }
-      },
-      "Kelas 5": {
-        weeks: 18,
-        mapel: {
-          "AGAMA": [54, 18, 72],
-          "Pendidikan Pancasila": [72, 18, 90],
-          "Bahasa Indonesia": [108, 18, 126],
-          "Matematika": [90, 18, 108],
-          "IPAS": [90, 18, 108],
-          "PJOK": [54, 18, 72],
-          "SENI": [54, 18, 72],
-          "Bahasa Inggris": [36, 0, 36],
-          "Koding dan Kecerdasan Artifisial": [36, 0, 36],
-          "Bahasa Jawa": [36, 0, 36]
-        }
-      },
-      "Kelas 6": {
-        weeks: 16,
-        mapel: {
-          "AGAMA": [48, 16, 64],
-          "Pendidikan Pancasila": [64, 16, 80],
-          "Bahasa Indonesia": [96, 16, 112],
-          "Matematika": [80, 16, 96],
-          "IPAS": [80, 16, 96],
-          "PJOK": [48, 16, 64],
-          "SENI": [48, 16, 64],
-          "Bahasa Inggris": [32, 0, 32],
-          "Koding dan Kecerdasan Artifisial": [32, 0, 32],
-          "Bahasa Jawa": [32, 0, 32]
-        }
-      }
+      "Kelas 1": { weeks: 18, mapel: { "AGAMA": [54, 18, 72], "Pendidikan Pancasila": [72, 18, 90], "Bahasa Indonesia": [126, 18, 144], "Matematika": [72, 18, 90], "PJOK": [54, 18, 72], "SENI": [54, 18, 72], "Bahasa Jawa": [36, 0, 36] } },
+      "Kelas 2": { weeks: 18, mapel: { "AGAMA": [54, 18, 72], "Pendidikan Pancasila": [72, 18, 90], "Bahasa Indonesia": [144, 18, 162], "Matematika": [90, 18, 108], "PJOK": [54, 18, 72], "SENI": [54, 18, 72], "Bahasa Jawa": [36, 0, 36] } },
+      "Kelas 3": { weeks: 18, mapel: { "AGAMA": [54, 18, 72], "Pendidikan Pancasila": [72, 18, 90], "Bahasa Indonesia": [108, 18, 126], "Matematika": [90, 18, 108], "IPAS": [90, 18, 108], "PJOK": [54, 18, 72], "SENI": [54, 18, 72], "Bahasa Inggris": [36, 0, 36], "Bahasa Jawa": [36, 0, 36] } },
+      "Kelas 4": { weeks: 18, mapel: { "AGAMA": [54, 18, 72], "Pendidikan Pancasila": [72, 18, 90], "Bahasa Indonesia": [108, 18, 126], "Matematika": [90, 18, 108], "IPAS": [90, 18, 108], "PJOK": [54, 18, 72], "SENI": [54, 18, 72], "Bahasa Inggris": [36, 0, 36], "Bahasa Jawa": [36, 0, 36] } },
+      "Kelas 5": { weeks: 18, mapel: { "AGAMA": [54, 18, 72], "Pendidikan Pancasila": [72, 18, 90], "Bahasa Indonesia": [108, 18, 126], "Matematika": [90, 18, 108], "IPAS": [90, 18, 108], "PJOK": [54, 18, 72], "SENI": [54, 18, 72], "Bahasa Inggris": [36, 0, 36], "Koding dan Kecerdasan Artifisial": [36, 0, 36], "Bahasa Jawa": [36, 0, 36] } },
+      "Kelas 6": { weeks: 16, mapel: { "AGAMA": [48, 16, 64], "Pendidikan Pancasila": [64, 16, 80], "Bahasa Indonesia": [96, 16, 112], "Matematika": [80, 16, 96], "IPAS": [80, 16, 96], "PJOK": [48, 16, 64], "SENI": [48, 16, 64], "Bahasa Inggris": [32, 0, 32], "Koding dan Kecerdasan Artifisial": [32, 0, 32], "Bahasa Jawa": [32, 0, 32] } }
     };
 
     const DEFAULT_SD_SUBJECTS = [
@@ -493,13 +417,7 @@
       if (mapel.startsWith("Pendidikan Agama")) key = "AGAMA";
       else if (mapel.startsWith("Seni ")) key = "SENI";
       const vals = kData.mapel[key] || [54, 18, 72];
-      return {
-        intra: vals[0],
-        koku: vals[1],
-        total: vals[2],
-        weeks: kData.weeks,
-        menitIntra: vals[0] * 35
-      };
+      return { intra: vals[0], koku: vals[1], total: vals[2], weeks: kData.weeks, menitIntra: vals[0] * 35 };
     }
 
     function updateAlokasiWaktuUI() {
@@ -507,8 +425,8 @@
       const kelas = document.getElementById("atpKelas").value;
       const info = getJpInfo(mapel, kelas);
       document.getElementById("atpTotalJp").value = info.total;
-      const text = `Intra: ${info.intra} JP (${info.menitIntra.toLocaleString('id-ID')} menit) + Koku: ${info.koku} JP | ${info.weeks} mgg/smt`;
-      document.getElementById("jpBreakdownText").textContent = text;
+      document.getElementById("jpBreakdownText").textContent =
+        `Intra: ${info.intra} JP (${info.menitIntra.toLocaleString('id-ID')} menit) + Koku: ${info.koku} JP | ${info.weeks} mgg/smt`;
     }
 
     function handleKelasChange() {
@@ -532,10 +450,9 @@
         try {
           const u = JSON.parse(raw);
           const nama = u.nama || u.Nama_Lengkap || "Sugeng Hidayat, S.Pd., M.Pd.";
-          const nip = u.nip || u.NIP || u.userId || "";
           document.getElementById("displayNamaGuru").textContent = nama;
           document.getElementById("inputNamaGuru").value = nama;
-          document.getElementById("inputNipGuru").value = nip;
+          document.getElementById("inputNipGuru").value = u.nip || u.NIP || u.userId || "";
         } catch (e) {}
       } else {
         document.getElementById("inputNamaGuru").value = "Sugeng Hidayat, S.Pd., M.Pd.";
@@ -564,7 +481,7 @@
         upSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
         atpSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
       });
-      atpSel.value = "Matematika";
+      atpSel.value = "IPAS";
     }
 
     function renderMapelStatusGrid(liveData) {
@@ -616,7 +533,7 @@
         info.textContent = `✓ CP dimuat dari ${found.sheet} (${found.idReferensi}) — ${found.sumberPdf} hal. ${found.halaman}`;
       } else {
         textarea.value = "";
-        elemenInput.value = `Elemen Utama ${mapel}`;
+        elemenInput.value = `Pemahaman ${mapel}`;
         info.textContent = `CP untuk ${mapel} Fase ${fase} belum ter-sinkron dari Web App. Silakan unggah CP atau tempel teks CP di atas.`;
       }
     }
@@ -726,8 +643,7 @@
     }
 
     async function handleUploadModulAjar() {
-      const fileInput = document.getElementById("atpModulFile");
-      const file = fileInput.files[0];
+      const file = document.getElementById("atpModulFile").files[0];
       const statusEl = document.getElementById("modulUploadStatus");
       const btn = document.getElementById("btnUploadModul");
       if (!file) {
@@ -775,63 +691,120 @@
       reader.readAsDataURL(file);
     }
 
-    function generateATP() {
-      const mapel = document.getElementById("atpMapel").value;
-      const fase = document.getElementById("atpFase").value;
-      const kelas = document.getElementById("atpKelas").value;
-      const semester = document.getElementById("atpSemester").value;
-      const lokasi = document.getElementById("atpLokasi").value;
-      const kompetensi = document.getElementById("atpKompetensi").value;
-      const totalJp = parseInt(document.getElementById("atpTotalJp").value, 10) || 90;
-      const elemen = document.getElementById("atpElemen").value.trim() || `Pemahaman ${mapel}`;
-      const cpText = document.getElementById("atpCpText").value.trim() || `(Capaian Pembelajaran ${mapel} Fase ${fase})`;
-      const modulRingkasan = document.getElementById("atpModulRingkasan").value.trim();
-      const modulFileName = uploadedModulInfo ? uploadedModulInfo.fileName : (document.getElementById("atpModulFile").files[0]?.name || "");
-      const jpInfo = getJpInfo(mapel, kelas);
+    /**
+     * PARSER RULE-BASED OTOMATIS (Fallback jika API Key belum disetel / offline)
+     */
+    function buildRuleBasedATP(params) {
+      const { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, modulRingkasan } = params;
+      const rawClauses = cpText
+        .split(/[;\n]+/)
+        .map(s => s.replace(/^[-•\d.)\s]+/, "").trim().replace(/\.$/, ""))
+        .filter(s => s.length > 8);
 
-      const jp1 = Math.round(totalJp * 0.25);
-      const jp2 = Math.round(totalJp * 0.25);
-      const jp3 = Math.round(totalJp * 0.25);
-      const jp4 = totalJp - (jp1 + jp2 + jp3);
+      const clauses = rawClauses.length ? rawClauses : [
+        `Memahami konsep dasar ${mapel} sesuai Capaian Pembelajaran Fase ${fase}`,
+        `Menerapkan konsep ${mapel} dalam kehidupan sehari-hari`,
+        `Menyelesaikan permasalahan sederhana terkait ${mapel}`
+      ];
 
-      const refModulText = modulFileName
-        ? ` serta mengacu pada Modul Ajar <strong>${modulFileName}</strong>${modulRingkasan ? ` (fokus: ${modulRingkasan})` : ""}`
-        : (modulRingkasan ? ` dengan fokus materi Modul Ajar: <strong>${modulRingkasan}</strong>` : "");
+      const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const barisTp = [];
+      const activeItems = [];
 
-      const rasionalConfig = {
-        "25%": {
-          tp1Adj: `Mengidentifikasi konsep dasar ${mapel} secara bertahap dengan bantuan media konkret di lingkungan ${lokasi}${modulRingkasan ? ` sesuai materi ${modulRingkasan}` : ""}.`,
-          tp1Ras: `Penyesuaian kedalaman kompetensi diturunkan dari level "menganalisis" (relasional) menjadi "mengidentifikasi" (unistruktural) berdasarkan hasil asesmen diagnostik 25%.`,
-          tp2Adj: `Menjelaskan keterkaitan materi dasar ${mapel} dalam contoh sederhana sehari-hari.`,
-          tp2Ras: `Scaffolding intensif diberikan agar murid memahami konsep inti sebelum masuk ke penerapan kompleks.`,
-          tp3Adj: `Mempraktikkan keterampilan dasar ${mapel} secara terbimbing sesuai konteks ${lokasi}.`,
-          tp3Ras: `Ruang lingkup tugas direduksi pada konteks lingkungan tempat tinggal murid agar lebih mudah dijangkau.`,
-          tp4Adj: `Menyampaikan hasil pengamatan sederhana secara lisan dengan bimbingan guru.`,
-          tp4Ras: `Fokus pada penguasaan konsep esensial dan kepercayaan diri murid.`
-        },
-        "50%": {
-          tp1Adj: `Menjelaskan konsep utama ${mapel} sesuai CP menggunakan bahasa sendiri dalam konteks ${lokasi}${modulRingkasan ? ` merujuk pada ${modulRingkasan}` : ""}.`,
-          tp1Ras: `Penyesuaian kedalaman kompetensi dari "menganalisis" menjadi "menjelaskan" (multistruktural) sesuai kesiapan 50%.`,
-          tp2Adj: `Menerapkan konsep ${mapel} dalam diskusi kelompok terstruktur dan LKPD berjenjang.`,
-          tp2Ras: `Pendampingan terstruktur membantu murid menghubungkan konsep dengan fenomena di ${lokasi}.`,
-          tp3Adj: `Menghasilkan karya/solusi sederhana yang relevan dengan lingkungan ${lokasi}.`,
-          tp3Ras: `Kontekstualisasi dilakukan untuk memperkuat pemahaman bermakna (meaningful learning).`,
-          tp4Adj: `Mempresentasikan hasil kerja dan merefleksikan perbaikan sederhana.`,
-          tp4Ras: `Memberi ruang umpan balik sejawat dan penguatan konsep.`
-        },
-        "75%": {
-          tp1Adj: `Menganalisis konsep dan hubungan antar-elemen ${mapel} secara utuh (digunakan utuh)${modulRingkasan ? ` berbasis ${modulRingkasan}` : ""}.`,
-          tp1Ras: `Digunakan secara utuh karena kesiapan kompetensi siswa mencapai 75% (kategori mahir).`,
-          tp2Adj: `Merancang pemecahan masalah nyata terkait ${mapel} di wilayah ${lokasi}.`,
-          tp2Ras: `Pengayaan diberikan untuk menumbuhkan penalaran kritis dan kreatif.`,
-          tp3Adj: `Melaksanakan proyek kolaboratif kontekstual berbasis potensi ${lokasi}.`,
-          tp3Ras: `Mendorong kemandirian belajar dan keterlibatan bermakna lintas konteks.`,
-          tp4Adj: `Mengomunikasikan hasil proyek beserta evaluasi dan argumentasi reflektif.`,
-          tp4Ras: `Mengembangkan kemampuan komunikasi ilmiah dan evaluasi diri.`
+      clauses.forEach((clause, idx) => {
+        const reg = capitalize(clause);
+        let adj = reg;
+        let ras = "Digunakan secara utuh";
+
+        if (kompetensi === "25%") {
+          if (/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i.test(reg)) {
+            adj = reg.replace(/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i, "Mengidentifikasi");
+            ras = "Penyesuaian kedalaman kompetensi diturunkan menjadi level 'mengidentifikasi' (unistruktural) berdasarkan hasil asesmen diagnostik 25%.";
+          } else if (/^mengklasifikasikan|^membedakan/i.test(reg)) {
+            adj = reg.replace(/^mengklasifikasikan|^membedakan/i, "Menyebutkan");
+            ras = "Penyesuaian kedalaman kompetensi diturunkan agar sesuai kesiapan belajar siswa (25%).";
+          } else if (idx > 2 && clauses.length > 4) {
+            adj = "(Tidak digunakan)";
+            ras = `Materi diprioritaskan di tahap lanjutan agar fokus pada kompetensi esensial di lingkungan ${lokasi}.`;
+          } else {
+            adj = `${reg} dengan pendampingan media konkret.`;
+            ras = "Digunakan secara bertahap dengan bimbingan intensif.";
+          }
+        } else if (kompetensi === "50%") {
+          if (/^menganalisis|^menyimpulkan|^mengevaluasi/i.test(reg)) {
+            adj = reg.replace(/^menganalisis|^menyimpulkan|^mengevaluasi/i, "Menjelaskan");
+            ras = "Penyesuaian kedalaman kompetensi diturunkan menjadi 'menjelaskan' (multistruktural) sesuai hasil asesmen diagnostik 50%.";
+          } else if (/^mengklasifikasikan/i.test(reg)) {
+            adj = reg.replace(/^mengklasifikasikan/i, "Mengidentifikasi");
+            ras = `Materi direduksi dan dikontekstualisasikan pada lingkup ${lokasi}.`;
+          } else if (idx > 4 && clauses.length > 6) {
+            adj = "(Tidak digunakan)";
+            ras = "Materi dialokasikan ke semester berikutnya agar beban belajar seimbang.";
+          } else {
+            ras = `Disesuaikan dengan konteks ${lokasi} melalui scaffolding terstruktur.`;
+          }
+        } else {
+          adj = reg;
+          ras = `Digunakan secara utuh karena kompetensi siswa mencapai 75% (kategori mahir).`;
         }
-      }[kompetensi];
 
-      const narasi = `Alur Tujuan Pembelajaran (ATP) Transisi ${mapel} ${kelas} (${semester}) ini disusun untuk 1 semester penuh dengan total alokasi <strong>${totalJp} JP</strong> (Intrakurikuler: ${jpInfo.intra} JP / ${jpInfo.menitIntra.toLocaleString('id-ID')} menit; Kokurikuler: ${jpInfo.koku} JP) berdasarkan <strong>Permendikdasmen Nomor 13 Tahun 2025</strong>. Penyesuaian tujuan pembelajaran dan rasional diselaraskan dengan karakteristik wilayah <strong>${lokasi}</strong>, hasil asesmen diagnostik sebesar <strong>${kompetensi}</strong>${refModulText}.`;
+        barisTp.push({ tp_reguler: reg, tp_penyesuaian: adj, rasional: ras });
+        if (adj !== "(Tidak digunakan)") activeItems.push(adj);
+      });
+
+      const count = activeItems.length || 1;
+      const baseJp = Math.floor(totalJp / count);
+      let rem = totalJp - baseJp * count;
+      const alurTp = activeItems.map((teks, i) => {
+        const jp = baseJp + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        return { no: i + 1, teks, jp };
+      });
+
+      const narasi = `Alur Tujuan Pembelajaran (ATP) Transisi ${mapel} ${kelas} (${semester}) ini disusun untuk 1 semester penuh dengan total alokasi ${totalJp} JP (Intrakurikuler: ${jpInfo.intra} JP / ${jpInfo.menitIntra.toLocaleString('id-ID')} menit; Kokurikuler: ${jpInfo.koku} JP) berdasarkan Permendikdasmen Nomor 13 Tahun 2025. Penyesuaian tujuan pembelajaran dan rasional diselaraskan dengan wilayah ${lokasi}, hasil asesmen diagnostik ${kompetensi}${modulRingkasan ? `, dan fokus Modul Ajar (${modulRingkasan})` : ""}.`;
+
+      return {
+        narasi,
+        elemen_utama: elemen,
+        baris_tp: barisTp,
+        alur_tp: alurTp,
+        elemen_proses: mapel === "IPAS" ? "Keterampilan Proses" : "",
+        deskripsi_proses: mapel === "IPAS"
+          ? "Mengamati; Mempertanyakan dan Memprediksi; Merencanakan dan Melakukan Penyelidikan; Memproses, Menganalisis Data dan Informasi; Mengevaluasi dan Refleksi; Mengomunikasikan Hasil."
+          : ""
+      };
+    }
+
+    function renderATPTable(data, params, modeLabel) {
+      const { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, cpText, modulFileName } = params;
+      const rows = data.baris_tp || [];
+      const alur = data.alur_tp || [];
+      const rowSpan = Math.max(rows.length, 1);
+
+      const alurHtml = alur.map(a =>
+        `<div class="mb-2"><strong>${a.no}.</strong> ${a.teks} <span class="text-emerald-700 font-bold">(${a.jp} JP)</span></div>`
+      ).join("");
+
+      const tbodyRows = rows.map((r, idx) => {
+        const isUnused = String(r.tp_penyesuaian).toLowerCase().includes("tidak digunakan");
+        return `
+          <tr>
+            ${idx === 0 ? `<td rowspan="${rowSpan}" class="font-bold bg-slate-50">${data.elemen_utama || params.elemen}</td>` : ""}
+            ${idx === 0 ? `<td rowspan="${rowSpan}" class="whitespace-pre-line text-[10.5px]">${cpText}</td>` : ""}
+            <td>${r.tp_reguler}</td>
+            <td class="${isUnused ? 'text-rose-700 italic font-semibold' : ''}">${r.tp_penyesuaian}</td>
+            <td class="text-[10.5px]">${r.rasional}</td>
+            ${idx === 0 ? `<td rowspan="${rowSpan}">${alurHtml}</td>` : ""}
+          </tr>
+        `;
+      }).join("");
+
+      const prosesRow = data.elemen_proses ? `
+        <tr>
+          <td class="font-bold bg-slate-50">${data.elemen_proses}</td>
+          <td colspan="5" class="text-[10.5px] leading-relaxed">${data.deskripsi_proses}</td>
+        </tr>
+      ` : "";
 
       const htmlOut = `
         <div class="text-center border-b-2 border-[#143b53] pb-3 mb-4">
@@ -844,7 +817,7 @@
 
         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 mb-4">
           <h5 class="font-extrabold text-[#096b58] text-xs mb-1">Narasi CP–ATP</h5>
-          <p class="text-xs leading-relaxed">${narasi}</p>
+          <p class="text-xs leading-relaxed">${data.narasi}</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -860,32 +833,8 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td rowspan="4" class="font-bold bg-slate-50">${elemen}</td>
-                <td rowspan="4" class="whitespace-pre-line text-[10.5px]">${cpText}</td>
-                <td>Memahami dan menjelaskan konsep dasar sesuai CP ${mapel} Fase ${fase}.</td>
-                <td>${rasionalConfig.tp1Adj}</td>
-                <td>${rasionalConfig.tp1Ras}</td>
-                <td><strong>1.</strong> ${rasionalConfig.tp1Adj} <br><span class="text-emerald-700 font-bold">(${jp1} JP)</span></td>
-              </tr>
-              <tr>
-                <td>Menganalisis keterkaitan konsep dengan kehidupan sehari-hari.</td>
-                <td>${rasionalConfig.tp2Adj}</td>
-                <td>${rasionalConfig.tp2Ras}</td>
-                <td><strong>2.</strong> ${rasionalConfig.tp2Adj} <br><span class="text-emerald-700 font-bold">(${jp2} JP)</span></td>
-              </tr>
-              <tr>
-                <td>Menerapkan kompetensi CP dalam tugas atau proyek kontekstual.</td>
-                <td>${rasionalConfig.tp3Adj}</td>
-                <td>${rasionalConfig.tp3Ras}</td>
-                <td><strong>3.</strong> ${rasionalConfig.tp3Adj} <br><span class="text-emerald-700 font-bold">(${jp3} JP)</span></td>
-              </tr>
-              <tr>
-                <td>Mengomunikasikan hasil belajar dan melakukan refleksi evaluasi.</td>
-                <td>${rasionalConfig.tp4Adj}</td>
-                <td>${rasionalConfig.tp4Ras}</td>
-                <td><strong>4.</strong> ${rasionalConfig.tp4Adj} <br><span class="text-emerald-700 font-bold">(${jp4} JP)</span></td>
-              </tr>
+              ${tbodyRows}
+              ${prosesRow}
             </tbody>
           </table>
         </div>
@@ -898,14 +847,78 @@
         materi: `ATP Transisi 1 Semester (${semester}) — ${mapel}${modulFileName ? ` [Modul: ${modulFileName}]` : ""}`,
         lingkungan: `Lokasi: ${lokasi} | Kompetensi Diagnostik: ${kompetensi}`,
         capaianPembelajaran: cpText,
-        tujuanPembelajaran: "TP Reguler & TP Penyesuaian 4 tahap (terlampir pada tabel).",
-        alurTujuan: narasi.replace(/<[^>]+>/g, ""),
+        tujuanPembelajaran: `${rows.length} baris TP Reguler & Penyesuaian (${modeLabel}).`,
+        alurTujuan: data.narasi,
         totalJp,
         htmlDocument: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;font-size:11px;}th,td{border:1px solid #64748b;padding:8px;vertical-align:top;}th{background:#e2e8f0;}</style></head><body>${htmlOut}</body></html>`
       };
 
+      document.getElementById("atpModeBadge").textContent = modeLabel;
       document.getElementById("atpOutputContent").innerHTML = htmlOut;
       document.getElementById("atpOutputCard").classList.remove("hidden");
+    }
+
+    async function generateATP() {
+      const btn = document.getElementById("btnGenerateAtp");
+      const engineStatus = document.getElementById("atpEngineStatus");
+      const mapel = document.getElementById("atpMapel").value;
+      const fase = document.getElementById("atpFase").value;
+      const kelas = document.getElementById("atpKelas").value;
+      const semester = document.getElementById("atpSemester").value;
+      const lokasi = document.getElementById("atpLokasi").value;
+      const kompetensi = document.getElementById("atpKompetensi").value;
+      const totalJp = parseInt(document.getElementById("atpTotalJp").value, 10) || 90;
+      const elemen = document.getElementById("atpElemen").value.trim() || `Pemahaman ${mapel}`;
+      const cpText = document.getElementById("atpCpText").value.trim() || `(Capaian Pembelajaran ${mapel} Fase ${fase})`;
+      const modulRingkasan = document.getElementById("atpModulRingkasan").value.trim();
+      const modulFileName = uploadedModulInfo ? uploadedModulInfo.fileName : (document.getElementById("atpModulFile").files[0]?.name || "");
+      const jpInfo = getJpInfo(mapel, kelas);
+
+      const params = { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, modulRingkasan, modulFileName };
+
+      btn.disabled = true;
+      engineStatus.textContent = "⏳ Memecah baris CP & menyusun ATP Transisi...";
+
+      let usedGemini = false;
+      if (!GAS_CP_ATP_URL.includes("GANTI_DENGAN")) {
+        try {
+          const res = await fetch(GAS_CP_ATP_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "generate_atp",
+              mataPelajaran: mapel,
+              fase,
+              kelas,
+              semester,
+              lokasi,
+              kompetensi,
+              totalJp,
+              intraJp: jpInfo.intra,
+              kokuJp: jpInfo.koku,
+              elemen,
+              cpText,
+              modulFileName,
+              modulRingkasan
+            })
+          });
+          const json = await res.json();
+          if (json.status === "success" && json.data) {
+            renderATPTable(json.data, params, "✨ AI Gemini");
+            engineStatus.textContent = "✅ Berhasil disusun dengan Gemini API.";
+            usedGemini = true;
+          }
+        } catch (err) {
+          // Otomatis fallback ke Rule-Based
+        }
+      }
+
+      if (!usedGemini) {
+        const rbData = buildRuleBasedATP(params);
+        renderATPTable(rbData, params, "⚙️ Rule-Based Otomatis");
+        engineStatus.textContent = "✅ Berhasil disusun menggunakan mode Rule-Based Otomatis.";
+      }
+
+      btn.disabled = false;
     }
 
     async function saveATPToDrive() {

@@ -51,16 +51,14 @@
     gap: 14px;
   }
 
-  .brand-icon {
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
+  /* Logo SIRANUK */
+  .brand-logo {
+    width: 48px;
+    height: 48px;
     border-radius: 14px;
+    object-fit: cover;
     background: linear-gradient(145deg, #20a66f, #096b58);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 16px;
+    padding: 4px;
     box-shadow: inset 1px 1px 2px rgba(255,255,255,0.4), 3px 4px 0 #07473b;
   }
 
@@ -68,6 +66,7 @@
     display: block;
     font-size: 16px;
     color: var(--ink);
+    letter-spacing: 0.2px;
   }
 
   .brand small {
@@ -301,10 +300,11 @@
 <header class="header">
   <div class="wrap">
     <div class="brand">
-      <span class="brand-icon">G2</span>
+      <!-- Logo SIRANUK (pastikan file logo-siranuk.png berada di folder yang sama) -->
+      <img class="brand-logo" src="logo-siranuk.png" alt="Logo SIRANUK">
       <span>
-        <strong>Kombel Guslah 2 Grati · SIRANUK</strong>
-        <small>Ruang Pembelajaran Mendalam · SDN Ranuklindungan I</small>
+        <strong>SDN RANUKLINDUNGAN I GRATI · SIRANUK</strong>
+        <small>Ruang Pembelajaran Mendalam · Kecamatan Grati, Kabupaten Pasuruan</small>
       </span>
     </div>
   </div>
@@ -312,6 +312,7 @@
 
 <main class="wrap">
   <section class="hero-teacher" aria-labelledby="hero-title">
+    <!-- Gambar 3D Hero (pastikan file hero-guru.jpg berada di folder yang sama) -->
     <img class="hero-art" src="hero-guru.jpg" alt="Ilustrasi 3D Guru di Ruang Pembelajaran Mendalam">
     
     <div class="hero-copy">
@@ -340,7 +341,7 @@
 
 <footer class="footer">
   <div class="wrap">
-    Kombel Guslah 2 Grati · Kecamatan Grati · Kabupaten Pasuruan
+    SDN RANUKLINDUNGAN I GRATI · Kecamatan Grati · Kabupaten Pasuruan
   </div>
 </footer>
 

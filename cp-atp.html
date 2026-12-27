@@ -1,75 +1,619 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LKPD Bergambar · Guslah 2</title><style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px system-ui;color:#193650;background:radial-gradient(circle at 90% 0,#e3d5ff,transparent 45%),radial-gradient(circle at 5% 30%,#d1fae5,transparent 50%),#eff6ff;min-height:100vh}main{max-width:1050px;margin:auto;padding:28px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}.badge{color:#5b21b6;font-weight:800;font-size:12px;letter-spacing:1px}.card{background:linear-gradient(140deg,#fff,#f5f8ff);border:1px solid white;border-radius:24px;padding:30px;margin:26px 0;box-shadow:0 8px 0 #c3d2e8,0 20px 40px #23487815}.hero{display:flex;justify-content:space-between;align-items:center;gap:25px}h1{font-size:clamp(28px,4vw,42px);margin:12px 0;letter-spacing:-1px}h2{font-size:22px}p{line-height:1.7}.art{font-size:70px;padding:20px;border-radius:25px;background:linear-gradient(130deg,#ddd6fe,#a5f3fc);transform:rotate(-8deg);box-shadow:8px 10px 0 #b1a5dc;flex-shrink:0}a,button{display:inline-block;border:0;border-radius:12px;padding:12px 18px;color:white;background:linear-gradient(135deg,#3b82f6,#4338ca);box-shadow:0 5px 0 #24418e;text-decoration:none;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s}a:hover,button:hover{transform:translateY(-2px)}a:active,button:active{transform:translateY(3px)}button:disabled{opacity:.6;cursor:wait;transform:none}.green{background:linear-gradient(135deg,#10b981,#0f766e);box-shadow:0 5px 0 #065f46}.soft{background:#e0e7ff;color:#3730a3;box-shadow:0 4px 0 #bcc8e8}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}label{display:block;font-weight:700;margin-top:18px}textarea,input{display:block;width:100%;padding:13px;border:1px solid #c6d5e4;border-radius:12px;font:inherit;line-height:1.6;background:#fff;margin-top:7px}textarea{resize:vertical}input[readonly]{background:#f1f5f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.note{font-size:13px;color:#526d81}.status{white-space:pre-wrap;line-height:1.7;color:#1d4ed8}.question-edit{padding:20px;border-radius:16px;background:#fff;border:1px solid #dbe6ee;margin:18px 0}.question-edit h3{margin:0;color:#5b21b6}.question-edit details{margin-top:14px}.question-edit summary{cursor:pointer;font-weight:700;color:#0f766e}.picture{margin:14px 0;max-width:600px}.picture svg{display:block;width:100%;height:auto;border:1px solid #cbd5e1;background:#fff;border-radius:12px}.picture figcaption{font-size:12px;line-height:1.6;margin-top:8px;color:#486276}.paper{font:12pt/1.6 Georgia,'Times New Roman',serif;background:#fff;color:#111;padding:28px}.paper h1{font:700 20pt Georgia;text-align:center;letter-spacing:0}.paper h2{font:700 14pt Georgia}.paper p{line-height:1.6;margin:8px 0}.paper .q{margin:18px 0;break-inside:avoid}.paper .lines{height:95px;background:repeating-linear-gradient(to bottom,transparent,transparent 29px,#a8adb2 30px,transparent 31px)}.paper .short{height:32px;border-bottom:1px dotted #777}.paper .keys{break-before:page}.paper .picture{margin-left:auto;margin-right:auto}.paper .meta{border-block:1px solid #bbb;padding:12px 0;margin:18px 0}.check{display:flex;gap:8px;align-items:center;font-size:13px}.check input{width:auto;margin:0}footer{padding:20px;color:#607589;font-size:12px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0ea5e9;outline-offset:3px}@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:22px}.art{display:none}.paper{padding:16px}header{flex-wrap:wrap}}@media print{@page{size:A4;margin:18mm}body{background:white}main{max-width:none;padding:0}header,.no-print,footer{display:none!important}#result{margin:0;border:0;border-radius:0;box-shadow:none;padding:0;background:white}.paper{padding:0}.paper h1{font-size:18pt}.q .picture{max-width:135mm}.keys{break-before:page}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-</style></head><body><main><header><a href="dashboard-rpm.html">← Dashboard RPM</a><span class="badge">KOMBEL GUSLAH 2 GRATI</span></header><section class="card no-print"><div class="hero"><div><span class="badge">ASESMEN FORMATIF</span><h1>LKPD Bergambar</h1><p>Susun 5 soal isian dan 5 soal uraian sesuai RPM. Ilustrasi, kunci jawaban, dan rubrik disiapkan bersama soal.</p></div><div class="art" aria-hidden="true">📚</div></div><p id="status" class="status" role="status" aria-live="polite">Memeriksa sesi guru…</p><button id="retry" hidden>Coba kembali</button><div id="content" hidden><p id="teacher" class="badge"></p><div class="grid"><label>Mata Pelajaran<input id="mapel" readonly></label><label>Kelas / Fase<input id="kelas" readonly></label></div><label>Materi RPM<textarea id="topik" rows="2" readonly></textarea></label><label>Tujuan Pembelajaran<textarea id="tp" rows="4" readonly></textarea></label><div class="toolbar"><button id="generate" class="green">Generate LKPD · 10 Soal</button></div><p class="note">Periksa kesesuaian soal, gambar, dan kunci sebelum digunakan. Hasil berupa draf yang dapat disunting. Jika materi kosong, lengkapi melalui menu RPM. Draf disimpan di sesi browser akun ini. Klik Simpan PDF ke Drive Saya untuk menyimpan hasil ke folder guru.</p></div></section><section class="card no-print" id="editor" hidden><h2>Tinjau dan sunting LKPD</h2><label>Judul<input id="title" maxlength="200"></label><label>Petunjuk<textarea id="instructions" rows="2"></textarea></label><div id="questions"></div><div class="toolbar"><button id="preview" class="green">Perbarui Pratinjau</button><button id="print">Simpan PDF ke Drive Saya</button><button id="browserPrint" class="soft">Cetak melalui Browser</button><button id="download" class="soft">Unduh LKPD (.html)</button></div><label class="check"><input id="includeKeys" type="checkbox">Sertakan kunci dan rubrik pada halaman terpisah</label><p id="pdfStatus" class="status" role="status" aria-live="polite"></p><a id="pdfLink" hidden target="_blank" rel="noopener noreferrer">Buka PDF di Drive</a><p id="draftStatus" class="note" role="status"></p></section><section class="card" id="result" hidden><div class="paper" id="paper"></div></section><footer>Guru meninjau hasil asesmen sebelum membagikannya kepada peserta didik.</footer></main>
-<script>
-const API_URL='https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec';
-const $=id=>document.getElementById(id);let user=null,context=null,lkpd=null,draftKey='',busy=false;
-function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function svgNode(tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text)n.textContent=text;return n;}
-const objectIconKinds=['chair','table','cup','bag','bottle','pencil','ruler','ball','flower','fish','bird','cat','house','car','banana','apple','orange','rope','ribbon','plate','clock','shoe','umbrella','basket'];
-function drawObjectIcon(parent,p){
- const g=svgNode('g',{transform:'translate('+p.x+' '+p.y+') scale('+(p.w/100)+' '+(p.h/100)+')'});parent.append(g);g.append(svgNode('title',{},p.label||p.kind));
- const add=(tag,attrs)=>g.append(svgNode(tag,{...attrs})),line=(x1,y1,x2,y2,color='#334155',sw=5)=>add('line',{x1,y1,x2,y2,stroke:color,'stroke-width':sw,'stroke-linecap':'round'}),rect=(x,y,width,height,fill=p.color,rx=3)=>add('rect',{x,y,width,height,fill,rx,stroke:'#334155','stroke-width':2}),ellipse=(cx,cy,rx,ry,fill=p.color)=>add('ellipse',{cx,cy,rx,ry,fill,stroke:'#334155','stroke-width':2}),path=(d,fill=p.color,stroke='#334155',sw=2)=>add('path',{d,fill,stroke,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'});
- switch(p.kind){
- case 'chair':rect(20,6,60,40);rect(15,49,70,14);line(24,64,20,94);line(76,64,80,94);line(22,38,22,50);line(78,38,78,50);break;
- case 'table':rect(5,28,90,16);line(15,45,12,94,p.color,8);line(85,45,88,94,p.color,8);line(15,70,85,70);break;
- case 'cup':path('M22 20 L71 20 L66 82 L29 82 Z');path('M72 29 C99 27 99 65 69 65','none',p.color,8);ellipse(46,20,25,6,'#dbeafe');break;
- case 'bag':path('M18 22 L82 22 L88 91 L12 91 Z');path('M32 30 L32 18 C32 1 68 1 68 18 L68 30','none','#334155',5);break;
- case 'bottle':rect(39,3,22,10,'#475569');path('M40 14 L60 14 L60 26 L73 42 L73 92 L27 92 L27 42 L40 26 Z','#dbeafe');rect(28,56,44,24);break;
- case 'pencil':path('M10 77 L72 15 L87 30 L25 92 Z');path('M72 15 L81 6 L96 21 L87 30','#fca5a5');path('M10 77 L4 98 L25 92 Z','#f5d0a9');line(20,77,75,22,'#fff',2);break;
- case 'ruler':rect(5,32,90,35,'#fde68a');for(let n=0;n<9;n++)line(13+n*9,34,13+n*9,n%2?45:52,'#475569',2);break;
- case 'ball':ellipse(50,50,45,45);path('M8 34 C44 55 68 63 91 68','none','#fff',3);path('M43 6 C57 27 57 76 44 94','none','#fff',3);break;
- case 'flower':line(50,46,50,96,'#15803d');ellipse(35,75,15,7,'#22c55e');ellipse(65,65,15,7,'#22c55e');[[50,15],[26,30],[74,30],[34,53],[66,53]].forEach(([x,y])=>ellipse(x,y,15,15));ellipse(50,35,15,15,'#fbbf24');break;
- case 'fish':ellipse(44,50,36,24);path('M76 48 L95 24 L95 77 Z');ellipse(20,44,3,3,'#111827');path('M39 29 L51 16 L59 30 Z');break;
- case 'bird':ellipse(47,62,28,23);ellipse(66,32,18,18);path('M81 28 L98 36 L81 42 Z','#f59e0b');path('M21 61 L3 45 L11 76 Z');ellipse(70,28,3,3,'#111827');path('M31 59 C52 47 66 60 54 76 Z','#bfdbfe');line(43,83,40,95);line(58,83,61,95);break;
- case 'cat':ellipse(50,69,27,26);path('M25 36 L23 6 L41 20 L59 20 L77 6 L75 36 Z');ellipse(50,35,27,20);ellipse(40,32,3,3,'#111827');ellipse(61,32,3,3,'#111827');path('M47 40 L54 40 L50 45 Z','#fb7185');path('M75 78 C97 81 99 50 89 45','none',p.color,8);break;
- case 'house':path('M8 42 L50 7 L92 42 Z','#ef4444');rect(16,43,68,50);rect(43,64,18,29,'#92400e');rect(23,53,15,17,'#bae6fd');rect(65,53,12,17,'#bae6fd');break;
- case 'car':path('M7 47 L22 47 L33 20 L68 20 L82 47 L93 52 L93 76 L7 76 Z');path('M36 25 L51 25 L51 46 L27 46 Z','#dbeafe');path('M56 25 L65 25 L77 46 L56 46 Z','#dbeafe');ellipse(27,78,13,13,'#334155');ellipse(75,78,13,13,'#334155');break;
- case 'banana':path('M13 18 C25 75 63 89 88 33 C78 92 39 103 12 65 C5 47 7 30 13 18 Z','#fde047');line(12,16,17,9,'#92400e',6);break;
- case 'apple':path('M50 24 C14 3 3 37 14 68 C22 93 38 96 50 86 C65 98 86 85 89 58 C98 21 73 6 50 24 Z','#ef4444');line(50,25,54,8,'#92400e',5);ellipse(66,13,14,7,'#22c55e');break;
- case 'orange':ellipse(50,55,40,39,'#fb923c');line(50,16,53,6,'#92400e',4);ellipse(66,10,13,6,'#16a34a');ellipse(31,40,6,10,'#fed7aa');break;
- case 'rope':path('M7 54 C22 15 44 90 61 48 C72 21 92 38 94 59','none','#a16207',9);path('M7 54 C22 15 44 90 61 48 C72 21 92 38 94 59','none','#fde68a',2);break;
- case 'ribbon':path('M8 46 C32 17 63 75 92 45 L92 68 C64 98 32 40 8 67 Z');line(11,57,90,57,'#fff',2);break;
- case 'plate':ellipse(50,50,45,38,'#e2e8f0');ellipse(50,50,31,26,'#fff');break;
- case 'clock':ellipse(50,50,44,44,'#fff');[0,1,2,3].forEach(n=>{const a=n*Math.PI/2;line(50+35*Math.cos(a),50+35*Math.sin(a),50+39*Math.cos(a),50+39*Math.sin(a),'#334155',2);});line(50,50,50,25);line(50,50,73,61,p.color);ellipse(50,50,3,3,p.color);break;
- case 'shoe':path('M12 28 L37 28 L43 53 L87 65 C100 72 96 84 87 86 L10 86 Z');line(10,88,90,88,'#334155',6);line(45,56,57,50,'#fff',3);line(56,61,68,55,'#fff',3);break;
- case 'umbrella':path('M6 45 C12 0 88 0 94 45 C82 33 69 34 64 45 C54 34 46 34 36 45 C26 33 15 34 6 45 Z');path('M50 9 L50 84 C50 101 70 96 70 83','none','#475569',5);break;
- case 'basket':path('M8 40 L92 40 L82 91 L18 91 Z','#d97706');path('M23 40 C23 0 77 0 77 40','none','#92400e',6);for(let n=0;n<4;n++)line(16,50+n*10,85,50+n*10,'#fcd34d',2);line(30,44,34,89,'#fcd34d',2);line(50,44,50,89,'#fcd34d',2);line(70,44,66,89,'#fcd34d',2);break;
- }
-}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP & ATP 1 Semester — SIRANUK SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f5faf9;
+      background-image:
+        radial-gradient(ellipse at 90% 10%, #dcf1ee 0, transparent 48%),
+        radial-gradient(ellipse at 5% 60%, #f8f1de 0, transparent 40%);
+      color: #143b53;
+    }
+    .btn-back-guru {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #16a34a, #096b58);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid #6ee7b7;
+      box-shadow: 0 4px 0 #064e3b, 0 8px 18px rgba(9, 107, 88, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-back-guru:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #064e3b, 0 12px 22px rgba(9, 107, 88, 0.28);
+    }
+    .card-panel {
+      background: #ffffff;
+      border: 1px solid #d7e8e3;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 #d5e5df, 0 16px 32px rgba(20, 59, 83, 0.06);
+    }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .card-panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-function picture(diagram){const fig=el('figure',undefined,'picture'),svg=svgNode('svg',{viewBox:'0 0 600 260',role:'img','aria-label':diagram.caption});fig.append(svg);for(const p of diagram.items){const {x,y,w,h,color,label}=p;const g=svgNode('g',{});svg.append(g);if(objectIconKinds.includes(p.kind)){drawObjectIcon(g,p);}else if(p.kind==='rect')g.append(svgNode('rect',{x,y,width:w,height:h,rx:5,fill:color,stroke:'#334155'}));else if(p.kind==='circle'||p.kind==='fruit'){g.append(svgNode('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,fill:color,stroke:'#334155'}));if(p.kind==='fruit')g.append(svgNode('line',{x1:x+w/2,y1:y,x2:x+w/2+5,y2:y+10,stroke:'#166534','stroke-width':3}));}else if(p.kind==='line')g.append(svgNode('line',{x1:x,y1:y,x2:x+w,y2:y+h,stroke:color,'stroke-width':3}));else if(p.kind==='text')g.append(svgNode('text',{x,y,fill:color,'font-size':16,'font-family':'Arial'},label));else if(p.kind==='tree'){g.append(svgNode('rect',{x:x+w*.43,y:y+h*.5,width:w*.14,height:h*.5,fill:'#92400e'}),svgNode('ellipse',{cx:x+w/2,cy:y+h*.35,rx:w*.45,ry:h*.35,fill:color}));}else if(p.kind==='person'){g.append(svgNode('circle',{cx:x+w/2,cy:y+h*.17,r:Math.min(w*.23,h*.16),fill:'#f4c6a0'}),svgNode('rect',{x:x+w*.18,y:y+h*.35,width:w*.64,height:h*.4,rx:8,fill:color}),svgNode('line',{x1:x+w*.35,y1:y+h*.75,x2:x+w*.25,y2:y+h,stroke:'#475569','stroke-width':5}),svgNode('line',{x1:x+w*.65,y1:y+h*.75,x2:x+w*.75,y2:y+h,stroke:'#475569','stroke-width':5}));}else if(p.kind==='book'){g.append(svgNode('rect',{x,y,width:w,height:h,rx:5,fill:color,stroke:'#334155'}),svgNode('line',{x1:x+w*.18,y1:y,x2:x+w*.18,y2:y+h,stroke:'#fff','stroke-width':3}));}}fig.append(el('figcaption',diagram.caption));return fig;}
-function contextID(){return JSON.stringify(['rpmId','mapel','kelas','topik','tp','materi','kegiatan'].map(k=>context[k]||''));}
-function saveDraft(){if(!lkpd)return;try{sessionStorage.setItem(draftKey,JSON.stringify({context:contextID(),lkpd}));$('draftStatus').textContent='Draf tersimpan pada sesi browser akun ini.';}catch(_){$('draftStatus').textContent='Draf belum tersimpan di browser. Unduh HTML untuk menyimpan salinan.';}}
-async function init(){try{user=JSON.parse(sessionStorage.getItem('rpm_grati_guslah2_session')||'null');if(!user||!user.token){location.replace('dashboard-rpm.html');return;}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'get_profile',token:user.token})});const result=await response.json();if(result.status!=='success')throw new Error(result.message||'Sesi guru tidak dapat diperiksa.');const profile=result.profile;if(!profile||profile.nama!==user.nama||profile.instansi!==user.sekolah)throw new Error('Identitas sesi berubah. Masuk kembali melalui dashboard.');context=JSON.parse(sessionStorage.getItem('rpm_lampiran_context')||'null');if(!context||context.owner!==user.nama+'|'+user.sekolah)throw new Error('Buka halaman ini melalui tombol Buat Lampiran di menu RPM.');for(const id of ['mapel','kelas','topik','tp'])$(id).value=context[id]||'';$('teacher').textContent=profile.nama+' · '+profile.instansi;draftKey='rpm_lkpd_draft_'+encodeURIComponent(profile.nip+'|'+profile.instansi);$('content').hidden=false;$('status').textContent='Siap membuat LKPD sesuai konteks RPM.';$('retry').hidden=true;try{const stored=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(stored&&stored.context===contextID()&&Array.isArray(stored.lkpd.questions)&&stored.lkpd.questions.length===10){lkpd=stored.lkpd;renderEditor();renderPaper();}}catch(_){} }catch(error){$('status').textContent=error.message;$('retry').hidden=false;$('content').hidden=true;}}
-async function generate(){if(busy)return;for(const k of ['mapel','kelas','topik','tp'])if(!context[k]||!context[k].trim()){$('status').textContent='Lengkapi '+k+' pada menu RPM sebelum membuat LKPD.';return;}if(lkpd&&!confirm('Buat soal baru dan gantikan draf LKPD saat ini?'))return;busy=true;$('generate').disabled=true;$('status').textContent='Menyusun 10 soal, ilustrasi, kunci, dan rubrik. Sistem mencoba ulang otomatis jika layanan sibuk. Mohon tunggu…';try{const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'generate_lkpd',token:user.token,context})});const result=await response.json();if(result.status!=='success')throw new Error(result.message||'LKPD belum dapat dibuat.');if(!result.lkpd||result.lkpd.questions.length!==10)throw new Error('Jumlah soal tidak sesuai.');lkpd=result.lkpd;renderEditor();renderPaper();saveDraft();$('status').textContent='LKPD selesai: 5 isian dan 5 uraian. Tinjau gambar, soal, serta kunci jawaban.';$('editor').scrollIntoView({behavior:'smooth'});}catch(error){$('status').textContent=error.message+(lkpd?' Draf yang ada tetap tersedia.':'');}finally{busy=false;$('generate').disabled=false;}}
-function renderEditor(){$('editor').hidden=false;$('title').value=lkpd.title;$('instructions').value=lkpd.instructions;$('questions').replaceChildren();lkpd.questions.forEach((q,i)=>{const section=el('section',undefined,'question-edit');section.append(el('h3',(i+1)+'. '+(q.type==='isian'?'Isian':'Uraian')));if(q.diagram.items.length)section.append(picture(q.diagram));for(const [key,title]of [['question','Soal'],['answer','Kunci / Contoh Jawaban'],['rubric','Rubrik']]){const label=el('label',title),input=el('textarea');input.value=q[key];input.rows=key==='question'?3:2;input.dataset.index=i;input.dataset.key=key;label.append(input);if(key==='question')section.append(label);else{let details=section.querySelector('details');if(!details){details=el('details');details.append(el('summary','Kunci jawaban dan rubrik guru'));section.append(details);}details.append(label);}}$('questions').append(section);});}
-function collect(){lkpd.title=$('title').value.trim();lkpd.instructions=$('instructions').value.trim();document.querySelectorAll('#questions textarea').forEach(n=>lkpd.questions[Number(n.dataset.index)][n.dataset.key]=n.value.trim());if(!lkpd.title||!lkpd.instructions||lkpd.questions.some(q=>!q.question||!q.answer||!q.rubric))throw new Error('Lengkapi judul, petunjuk, soal, kunci, dan rubrik.');}
-function renderPaper(){if(!lkpd)return;const paper=$('paper');paper.replaceChildren(el('h1',lkpd.title));paper.append(el('p','Lembar Kerja Peserta Didik · Asesmen Formatif'));const meta=el('div',undefined,'meta');meta.append(el('p',user.sekolah),el('p',context.mapel+' · '+context.kelas),el('p','Materi: '+context.topik),el('p','Nama: ........................................  Kelas: ........  Tanggal: ................'));paper.append(meta,el('p','Tujuan Pembelajaran: '+context.tp),el('p',lkpd.instructions));lkpd.questions.forEach((q,i)=>{if(i===0||i===5)paper.append(el('h2',i===0?'A. Isian Singkat':'B. Uraian'));const section=el('section',undefined,'q');if(q.diagram.items.length)section.append(picture(q.diagram));section.append(el('p',(i+1)+'. '+q.question),el('div',undefined,q.type==='isian'?'short':'lines'));paper.append(section);});if($('includeKeys').checked){const keys=el('section',undefined,'keys');keys.append(el('h2','Kunci Jawaban dan Rubrik · Untuk Guru'),el('p','Skor maksimal 20: 5 isian × 1 dan 5 uraian × 3. Nilai = (skor diperoleh ÷ 20) × 100.'));lkpd.questions.forEach((q,i)=>{const section=el('section',undefined,'q');section.append(el('p',(i+1)+'. '+q.answer),el('p','Rubrik: '+q.rubric));keys.append(section);});paper.append(keys);}$('result').hidden=false;}
-function update(){try{collect();renderPaper();saveDraft();return true;}catch(error){$('draftStatus').textContent=error.message;return false;}}
-function download(){if(!update())return;const style=document.querySelector('style').textContent;const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>LKPD</title><style>'+style+'body{background:white}.paper{max-width:850px;margin:auto}</style></head><body><div class="paper">'+$('paper').innerHTML+'</div></body></html>';const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='LKPD-'+context.mapel.replace(/[^a-z0-9 -]/gi,'')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-async function diagramPNG(diagram){
- if(!diagram.items.length)return '';
- const svg=picture(diagram).querySelector('svg');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
- const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
- try{return await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=520;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1200,520);ctx.drawImage(image,0,0,1200,520);resolve(canvas.toDataURL('image/png'));}catch(error){reject(error);}};image.onerror=()=>reject(new Error('Gambar belum dapat disiapkan untuk PDF.'));image.src=url;});}finally{URL.revokeObjectURL(url);}
-}
-async function savePDF(){
- if(busy||!update())return;
- busy=true;$('print').disabled=true;$('generate').disabled=true;$('pdfLink').hidden=true;$('pdfStatus').textContent='Menyiapkan gambar dan menyimpan PDF ke folder Drive guru…';
- try{
-  const snapshot=JSON.parse(JSON.stringify(lkpd)),includeKeys=$('includeKeys').checked;
-  const fingerprint=JSON.stringify({context:contextID(),lkpd:snapshot,includeKeys});let requestId;
-  try{const old=JSON.parse(sessionStorage.getItem(draftKey+'_pdf')||'null');if(old&&old.fingerprint===fingerprint)requestId=old.requestId;}catch(_){}
-  requestId=requestId||crypto.randomUUID();
-  try{sessionStorage.setItem(draftKey+'_pdf',JSON.stringify({requestId,fingerprint}));}catch(_){}
-  const images=await Promise.all(snapshot.questions.map(q=>diagramPNG(q.diagram)));
-  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save_lkpd_pdf',token:user.token,requestId,context,lkpd:snapshot,includeKeys,images})});
-  const result=await response.json();if(result.status!=='success')throw new Error(result.message||'Penyimpanan PDF belum terkonfirmasi.');
-  if(!/^https:\/\/drive\.google\.com\//.test(result.pdfUrl||''))throw new Error('Tautan PDF belum valid.');
-  $('pdfLink').href=result.pdfUrl;$('pdfLink').hidden=false;$('pdfStatus').textContent='PDF berhasil tersimpan di folder Drive '+user.nama+' dan datanya tercatat pada sheet Rekap LKPD.';
- }catch(error){$('pdfStatus').textContent=error.message+' Draf tetap tersedia. Klik Simpan PDF ke Drive Saya untuk mencoba kembali.';}finally{busy=false;$('print').disabled=false;$('generate').disabled=false;}
-}
-$('generate').addEventListener('click',generate);$('retry').addEventListener('click',init);$('preview').addEventListener('click',update);$('print').addEventListener('click',savePDF);$('browserPrint').addEventListener('click',()=>{if(update())window.print();});$('download').addEventListener('click',download);$('includeKeys').addEventListener('change',()=>{if(lkpd)update();});$('editor').addEventListener('input',()=>{try{collect();saveDraft();}catch(_){}});init();
-</script></body></html>
+  <!-- HEADER SERAGAM -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#dcebed] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="logo-siranuk.png" alt="Logo SIRANUK" class="w-10 h-10 rounded-xl object-cover shadow" onerror="this.style.display='none'">
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-[#143b53] leading-tight">
+            1. CP-ATP — SIRANUK SDN Ranuklindungan I
+          </h1>
+          <p class="text-[11px] text-[#526c78] leading-tight">
+            Unggah CP & Penyusunan ATP 1 Semester Berbasis Lokasi & Diagnostik
+          </p>
+        </div>
+      </div>
+
+      <a href="https://sugeng1104.github.io/siranuk/guru.html" class="btn-back-guru shrink-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path>
+        </svg>
+        <span>Modul Guru</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- IDENTITAS PENGGUNA SSO -->
+    <section class="card-panel p-5 no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Akun SIRANUK SSO Aktif</p>
+            <h2 id="displayNamaGuru" class="text-base sm:text-lg font-extrabold text-[#143b53]">Sugeng Hidayat, S.Pd., M.Pd.</h2>
+            <p class="text-xs text-[#526c78]">
+              Folder Drive pribadi akan dibuat otomatis dengan nama ini di <a href="https://drive.google.com/drive/folders/13Q77EvnKc2XXSqfjNY10PoOVojw9kE8o?usp=sharing" target="_blank" class="text-emerald-700 font-bold underline">Folder CP-ATP Grati</a>
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <input id="inputNamaGuru" type="text" placeholder="Nama Lengkap Guru" class="border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <input id="inputNipGuru" type="text" placeholder="NIP / NIK" class="border border-slate-300 rounded-xl px-3 py-2 w-44 font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <input id="inputSekolah" type="text" value="SDN RANUKLINDUNGAN I" class="border border-slate-300 rounded-xl px-3 py-2 w-52 font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button onclick="switchTab('tab-mapel')" id="btn-tab-mapel" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#096b58] text-white shadow">
+        📚 Ketersediaan CP Semua Mapel SD
+      </button>
+      <button onclick="switchTab('tab-upload')" id="btn-tab-upload" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#143b53] border border-[#cde0db] hover:bg-emerald-50">
+        ⬆️ Unggah Berkas CP
+      </button>
+      <button onclick="switchTab('tab-atp')" id="btn-tab-atp" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#143b53] border border-[#cde0db] hover:bg-emerald-50">
+        ✨ Buat ATP 1 Semester
+      </button>
+      <button onclick="switchTab('tab-rekap')" id="btn-tab-rekap" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#143b53] border border-[#cde0db] hover:bg-emerald-50">
+        🗂️ Riwayat Rekap CP-ATP
+      </button>
+    </div>
+
+    <!-- TAB 1: KETERSEDIAAN CP SEMUA MAPEL SD -->
+    <section id="tab-mapel" class="tab-panel card-panel p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#143b53]">Status Ketersediaan CP Jenjang SD</h3>
+          <p class="text-xs text-[#526c78]">Sumber data: <code>CP_Bahasa_Jawa_Jatim</code>, <code>CP_Resmi_2025</code>, dan <code>CP_Resmi_2026</code></p>
+        </div>
+        <button onclick="loadDataFromServer()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl hover:bg-emerald-100">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang Data Sheet
+        </button>
+      </div>
+      <div id="mapelStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB 2: UNGGAH BERKAS CP -->
+    <section id="tab-upload" class="tab-panel hidden card-panel p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-1">Unggah Berkas Capaian Pembelajaran (CP)</h3>
+      <p class="text-xs text-[#526c78] mb-5">Berkas tersimpan ke Google Drive folder pribadi sesuai nama SSO dan tercatat otomatis di sheet <code>Rekap CP-ATP</code>.</p>
+
+      <form id="formUploadCP" onsubmit="handleUploadCP(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">Mata Pelajaran</label>
+          <select id="upMapel" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Fase</label>
+            <select id="upFase" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="A">Fase A (Kls 1–2)</option>
+              <option value="B" selected>Fase B (Kls 3–4)</option>
+              <option value="C">Fase C (Kls 5–6)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Kelas</label>
+            <select id="upKelas" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4" selected>Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Materi / Fokus Utama</label>
+          <input id="upMateri" type="text" required placeholder="Contoh: CP Bahasa Indonesia Semester 1" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Pilih Berkas CP (PDF / DOCX / JPG / PNG)</label>
+          <input id="upFile" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-bold mb-1">Ringkasan Teks CP (opsional, memudahkan penyusunan ATP)</label>
+          <textarea id="upCpText" rows="3" placeholder="Tempel teks CP di sini jika ingin langsung dijadikan dasar ATP..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
+        </div>
+        <div class="md:col-span-2 flex items-center gap-3">
+          <button type="submit" id="btnUploadCP" class="bg-[#096b58] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow">
+            Unggah CP ke Google Drive & Simpan
+          </button>
+          <span id="uploadStatus" class="text-xs font-bold text-emerald-700"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: BUAT ATP 1 SEMESTER -->
+    <section id="tab-atp" class="tab-panel hidden space-y-5">
+      <div class="card-panel p-5 sm:p-6 no-print">
+        <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-1">Generator ATP 1 Semester</h3>
+        <p class="text-xs text-[#526c78] mb-5">Disusun berdasarkan <strong>CP</strong> (dari sheet resmi atau unggahan), <strong>Lokasi SD</strong>, dan <strong>Kompetensi Siswa</strong> hasil asesmen diagnostik.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Mata Pelajaran</label>
+            <select id="atpMapel" onchange="syncSelectedCP()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Fase</label>
+            <select id="atpFase" onchange="syncSelectedCP()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="A">Fase A (Kelas 1–2)</option>
+              <option value="B" selected>Fase B (Kelas 3–4)</option>
+              <option value="C">Fase C (Kelas 5–6)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Kelas & Semester</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="atpKelas" class="border border-slate-300 rounded-xl px-2 py-2.5 text-sm font-medium">
+                <option value="Kelas 1">Kelas 1</option>
+                <option value="Kelas 2">Kelas 2</option>
+                <option value="Kelas 3">Kelas 3</option>
+                <option value="Kelas 4" selected>Kelas 4</option>
+                <option value="Kelas 5">Kelas 5</option>
+                <option value="Kelas 6">Kelas 6</option>
+              </select>
+              <select id="atpSemester" class="border border-slate-300 rounded-xl px-2 py-2.5 text-sm font-medium">
+                <option value="Semester 1 (Ganjil)">Smt 1</option>
+                <option value="Semester 2 (Genap)">Smt 2</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Lokasi SD -->
+          <div>
+            <label class="block text-xs font-bold mb-1">Lokasi SD</label>
+            <select id="atpLokasi" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="Dataran Tinggi (Pegunungan / Perbukitan)">Dataran Tinggi</option>
+              <option value="Dataran Rendah - Kota">Dataran Rendah (Kota)</option>
+              <option value="Dataran Rendah - Desa" selected>Dataran Rendah (Desa)</option>
+              <option value="Dataran Rendah - Pesisir Pantai">Dataran Rendah (Pesisir Pantai)</option>
+            </select>
+          </div>
+
+          <!-- Kompetensi Siswa dari Asesmen Diagnostik -->
+          <div>
+            <label class="block text-xs font-bold mb-1">Kompetensi Siswa (Asesmen Diagnostik)</label>
+            <select id="atpKompetensi" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="25%">25% — Perlu Bimbingan Intensif (Scaffolding Dasar)</option>
+              <option value="50%" selected>50% — Berkembang Sedang (Pendampingan Terstruktur)</option>
+              <option value="75%">75% — Mahir / Siap Pengayaan (Eksplorasi Mandiri)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">Total Alokasi JP (1 Semester)</label>
+            <input id="atpTotalJp" type="number" value="54" min="18" max="144" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold mb-1">Dasar Capaian Pembelajaran (CP) — Otomatis dari Sheet / Edit Sesuai Unggahan</label>
+            <textarea id="atpCpText" rows="5" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs leading-relaxed bg-slate-50" placeholder="CP akan terisi otomatis saat memilih Mata Pelajaran & Fase..."></textarea>
+            <p id="atpCpSourceInfo" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button type="button" onclick="generateATP()" class="bg-[#096b58] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow inline-flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Susun ATP 1 Semester & Narasi
+          </button>
+          <a href="asesmen-diagnostik.html" class="bg-blue-50 hover:bg-blue-100 text-[#143b53] border border-blue-200 font-bold text-xs px-4 py-3 rounded-xl inline-flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Lihat Asesmen Diagnostik
+          </a>
+        </div>
+      </div>
+
+      <!-- HASIL OUTPUT ATP -->
+      <div id="atpOutputCard" class="hidden card-panel p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4 no-print">
+          <h4 class="text-base font-extrabold text-[#096b58]">Hasil Alur Tujuan Pembelajaran (ATP) 1 Semester</h4>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveATPToDrive()" id="btnSaveAtp" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
+              💾 Simpan ke Drive & Rekap CP-ATP
+            </button>
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">
+              🖨️ Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+        <div id="atpOutputContent" class="text-sm leading-relaxed space-y-4"></div>
+        <p id="saveAtpStatus" class="text-xs font-bold text-emerald-700"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: RIWAYAT REKAP CP-ATP -->
+    <section id="tab-rekap" class="tab-panel hidden card-panel p-5 sm:p-6">
+      <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-3">Riwayat Unggahan & ATP (Sheet Rekap CP-ATP)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-emerald-50 text-[#096b58] border-b border-emerald-200">
+              <th class="p-3">Tanggal</th>
+              <th class="p-3">Guru</th>
+              <th class="p-3">Mapel / Kelas</th>
+              <th class="p-3">Materi / Fokus</th>
+              <th class="p-3">Jenis</th>
+              <th class="p-3">Tautan</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-5 text-xs text-[#5b757d] border-t border-[#d1e2dd]">
+    SDN RANUKLINDUNGAN I GRATI · Kecamatan Grati · Kabupaten Pasuruan
+  </footer>
+
+  <script>
+    // TEMPEL URL DEPLOYMENT GOOGLE APPS SCRIPT ANDA DI SINI
+    const GAS_CP_ATP_URL = "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec";
+
+    // Daftar seluruh mata pelajaran jenjang SD dari sheet CP_Bahasa_Jawa_Jatim, CP_Resmi_2025, CP_Resmi_2026
+    const DEFAULT_SD_SUBJECTS = [
+      { mapel: "Pendidikan Agama Islam dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Agama Kristen dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Agama Katolik dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Agama Hindu dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Agama Buddha dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Agama Khonghucu dan Budi Pekerti", sumber: "CP_Resmi_2026", fase: ["A", "B", "C"] },
+      { mapel: "Pendidikan Pancasila", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Bahasa Indonesia", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Matematika", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "IPAS", sumber: "CP_Resmi_2025", fase: ["B", "C"] },
+      { mapel: "Bahasa Inggris", sumber: "CP_Resmi_2025", fase: ["B", "C"] },
+      { mapel: "Seni Musik", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Seni Rupa", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Seni Tari", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Seni Teater", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "PJOK", sumber: "CP_Resmi_2025", fase: ["A", "B", "C"] },
+      { mapel: "Bahasa Jawa", sumber: "CP_Bahasa_Jawa_Jatim", fase: ["A", "B", "C"] },
+      { mapel: "Koding dan Kecerdasan Artifisial", sumber: "CP_Resmi_2025", fase: ["C"] }
+    ];
+
+    let cpDatabase = [];
+    let lastGeneratedATP = null;
+
+    function initUserSession() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (raw) {
+        try {
+          const u = JSON.parse(raw);
+          const nama = u.nama || u.Nama_Lengkap || "Sugeng Hidayat, S.Pd., M.Pd.";
+          const nip = u.nip || u.NIP || u.userId || "";
+          document.getElementById("displayNamaGuru").textContent = nama;
+          document.getElementById("inputNamaGuru").value = nama;
+          document.getElementById("inputNipGuru").value = nip;
+        } catch (e) {}
+      } else {
+        document.getElementById("inputNamaGuru").value = "Sugeng Hidayat, S.Pd., M.Pd.";
+      }
+      document.getElementById("inputNamaGuru").addEventListener("input", (e) => {
+        document.getElementById("displayNamaGuru").textContent = e.target.value || "Guru SIRANUK";
+      });
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#143b53] border border-[#cde0db] hover:bg-emerald-50";
+      });
+      const active = document.getElementById("btn-" + id);
+      if (active) active.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#096b58] text-white shadow";
+    }
+
+    function populateSubjectDropdowns() {
+      const upSel = document.getElementById("upMapel");
+      const atpSel = document.getElementById("atpMapel");
+      upSel.innerHTML = "";
+      atpSel.innerHTML = "";
+      DEFAULT_SD_SUBJECTS.forEach(s => {
+        upSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
+        atpSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
+      });
+    }
+
+    function renderMapelStatusGrid(liveData) {
+      const grid = document.getElementById("mapelStatusGrid");
+      grid.innerHTML = "";
+      DEFAULT_SD_SUBJECTS.forEach(sub => {
+        const matched = (liveData || []).filter(d => d.mataPelajaran.toLowerCase() === sub.mapel.toLowerCase());
+        const fases = matched.length ? [...new Set(matched.map(m => m.fase))] : sub.fase;
+        grid.innerHTML += `
+          <div class="p-4 rounded-2xl border border-[#d7e8e3] bg-slate-50/60 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-extrabold text-[#143b53]">${sub.mapel}</h4>
+                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓ CP Tersedia</span>
+              </div>
+              <p class="text-[11px] text-[#526c78] mt-1">Sumber: <strong>${sub.sumber}</strong></p>
+              <p class="text-[11px] text-[#526c78]">Fase: ${fases.join(", ")}</p>
+            </div>
+            <button onclick="selectSubjectForATP('${sub.mapel}', '${fases[0] || "B"}')" class="mt-2 w-full text-xs font-bold py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
+              Gunakan untuk ATP →
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function selectSubjectForATP(mapel, fase) {
+      document.getElementById("atpMapel").value = mapel;
+      document.getElementById("atpFase").value = fase;
+      syncSelectedCP();
+      switchTab("tab-atp");
+    }
+
+    function syncSelectedCP() {
+      const mapel = document.getElementById("atpMapel").value;
+      const fase = document.getElementById("atpFase").value;
+      const found = cpDatabase.find(d => d.mataPelajaran.toLowerCase() === mapel.toLowerCase() && d.fase === fase);
+      const textarea = document.getElementById("atpCpText");
+      const info = document.getElementById("atpCpSourceInfo");
+      if (found) {
+        textarea.value = found.capaianPembelajaran;
+        info.textContent = `✓ CP dimuat dari ${found.sheet} (${found.idReferensi}) — ${found.sumberPdf} hal. ${found.halaman}`;
+      } else {
+        textarea.value = "";
+        info.textContent = `CP untuk ${mapel} Fase ${fase} belum ter-sinkron dari Web App. Silakan unggah CP atau tempel teks CP di atas.`;
+      }
+    }
+
+    async function loadDataFromServer() {
+      if (GAS_CP_ATP_URL.includes("GANTI_DENGAN")) {
+        renderMapelStatusGrid([]);
+        return;
+      }
+      try {
+        const res = await fetch(GAS_CP_ATP_URL + "?action=init");
+        const json = await res.json();
+        if (json.status === "success") {
+          cpDatabase = json.cpList || [];
+          renderMapelStatusGrid(cpDatabase);
+          renderRekapTable(json.rekap || []);
+          syncSelectedCP();
+        }
+      } catch (e) {
+        renderMapelStatusGrid([]);
+      }
+    }
+
+    function renderRekapTable(rows) {
+      const body = document.getElementById("rekapTableBody");
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data tersimpan atau Web App belum dihubungkan.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.slice(0, 30).map(r => `
+        <tr class="border-b border-slate-100 hover:bg-emerald-50/40">
+          <td class="p-3">${String(r.tanggal).slice(0, 10)}</td>
+          <td class="p-3 font-semibold">${r.namaGuru}</td>
+          <td class="p-3">${r.mapel} (${r.kelas})</td>
+          <td class="p-3">${r.materi}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${r.jenisAtp}</span></td>
+          <td class="p-3 space-x-2">
+            ${r.pdfLink ? `<a href="${r.pdfLink}" target="_blank" class="text-emerald-700 font-bold underline">Berkas</a>` : ""}
+            ${r.folderUrl ? `<a href="${r.folderUrl}" target="_blank" class="text-blue-700 font-bold underline">Folder</a>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function handleUploadCP(e) {
+      e.preventDefault();
+      const file = document.getElementById("upFile").files[0];
+      if (!file) return;
+      const btn = document.getElementById("btnUploadCP");
+      const statusEl = document.getElementById("uploadStatus");
+      btn.disabled = true;
+      statusEl.textContent = "Mengunggah ke Google Drive...";
+
+      const reader = new FileReader();
+      reader.onload = async function () {
+        const base64 = reader.result.split(",")[1];
+        try {
+          const res = await fetch(GAS_CP_ATP_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "upload_cp",
+              namaGuru: document.getElementById("inputNamaGuru").value.trim(),
+              nip: document.getElementById("inputNipGuru").value.trim(),
+              sekolah: document.getElementById("inputSekolah").value.trim(),
+              mataPelajaran: document.getElementById("upMapel").value,
+              fase: document.getElementById("upFase").value,
+              kelas: document.getElementById("upKelas").value,
+              materi: document.getElementById("upMateri").value.trim(),
+              cpText: document.getElementById("upCpText").value.trim(),
+              fileName: file.name,
+              mimeType: file.type,
+              fileBase64: base64
+            })
+          });
+          const json = await res.json();
+          statusEl.textContent = json.status === "success" ? "✅ " + json.message : "❌ " + json.message;
+          if (json.status === "success") loadDataFromServer();
+        } catch (err) {
+          statusEl.textContent = "❌ Pastikan URL GAS_CP_ATP_URL sudah diisi & di-deploy.";
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateATP() {
+      const mapel = document.getElementById("atpMapel").value;
+      const fase = document.getElementById("atpFase").value;
+      const kelas = document.getElementById("atpKelas").value;
+      const semester = document.getElementById("atpSemester").value;
+      const lokasi = document.getElementById("atpLokasi").value;
+      const kompetensi = document.getElementById("atpKompetensi").value;
+      const totalJp = parseInt(document.getElementById("atpTotalJp").value, 10) || 54;
+      const cpText = document.getElementById("atpCpText").value.trim() || "(CP belum dimasukkan)";
+      const jpPerUnit = Math.floor(totalJp / 4);
+      const sisaJp = totalJp - (jpPerUnit * 4);
+
+      const strategi = {
+        "25%": "menggunakan pendekatan scaffolding bertahap, media konkret/visual kontekstual, dan pendampingan intensif dari guru",
+        "50%": "menggunakan diskusi kelompok kecil terbimbing, latihan terstruktur, dan contoh nyata dari lingkungan sekitar murid",
+        "75%": "mendorong eksplorasi mandiri, proyek kolaboratif pemecahan masalah, serta pengayaan lintas konteks"
+      }[kompetensi] || "";
+
+      const narasi = `Alur Tujuan Pembelajaran (ATP) ${mapel} ${kelas} (${semester}) ini disusun untuk 1 semester penuh (${totalJp} JP) dengan berlandaskan pada Capaian Pembelajaran (CP) Fase ${fase}. Konteks pembelajaran diadaptasi secara autentik dengan lingkungan sekolah pada wilayah <strong>${lokasi}</strong>. Berdasarkan pemetaan hasil asesmen diagnostik dengan tingkat kesiapan kompetensi siswa sebesar <strong>${kompetensi}</strong>, strategi pembelajaran difokuskan dengan ${strategi}.`;
+
+      const htmlOut = `
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+          <h5 class="font-extrabold text-[#096b58] mb-1">Narasi CP–ATP</h5>
+          <p class="text-xs sm:text-sm">${narasi}</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border border-slate-300 border-collapse">
+            <thead>
+              <tr class="bg-[#143b53] text-white">
+                <th class="p-2.5 border border-slate-300">No / Tahap</th>
+                <th class="p-2.5 border border-slate-300">Tujuan Pembelajaran (TP)</th>
+                <th class="p-2.5 border border-slate-300">Aktivitas Kontekstual (${lokasi})</th>
+                <th class="p-2.5 border border-slate-300 text-center">JP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2.5 border font-bold">1. Pengenalan Konsep</td>
+                <td class="p-2.5 border">TP-01: Murid mengidentifikasi konsep dasar sesuai CP ${mapel} Fase ${fase} dengan bahasa sendiri.</td>
+                <td class="p-2.5 border">Observasi objek/fenomena di lingkungan ${lokasi}; penguatan dasar sesuai kesiapan ${kompetensi}.</td>
+                <td class="p-2.5 border text-center font-bold">${jpPerUnit} JP</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">2. Pemahaman & Analisis</td>
+                <td class="p-2.5 border">TP-02: Murid menganalisis keterkaitan konsep dengan permasalahan nyata sehari-hari.</td>
+                <td class="p-2.5 border">Diskusi kelompok terstruktur & LKPD berjenjang sesuai tingkat kompetensi ${kompetensi}.</td>
+                <td class="p-2.5 border text-center font-bold">${jpPerUnit} JP</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">3. Penerapan & Proyek</td>
+                <td class="p-2.5 border">TP-03: Murid menerapkan kompetensi CP melalui tugas/proyek kontekstual 1 semester.</td>
+                <td class="p-2.5 border">Praktik/pembuatan karya yang relevan dengan potensi ${lokasi}.</td>
+                <td class="p-2.5 border text-center font-bold">${jpPerUnit} JP</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">4. Komunikasi & Refleksi</td>
+                <td class="p-2.5 border">TP-04: Murid mempresentasikan hasil belajar dan merefleksikan pemahaman serta tindak lanjut.</td>
+                <td class="p-2.5 border">Presentasi karya, umpan balik sejawat, dan asesmen sumatif akhir semester.</td>
+                <td class="p-2.5 border text-center font-bold">${jpPerUnit + sisaJp} JP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      lastGeneratedATP = {
+        mataPelajaran: mapel,
+        fase,
+        kelas,
+        materi: `ATP 1 Semester (${semester}) — ${mapel}`,
+        lingkungan: `Lokasi: ${lokasi} | Kompetensi Diagnostik: ${kompetensi}`,
+        capaianPembelajaran: cpText,
+        tujuanPembelajaran: "TP-01 s.d. TP-04 terlampir dalam tabel ATP 1 Semester.",
+        alurTujuan: narasi.replace(/<[^>]+>/g, ""),
+        totalJp,
+        htmlDocument: `<html><body style="font-family:sans-serif;padding:24px;"><h2>ATP ${mapel} — ${kelas} (${semester})</h2>${htmlOut}</body></html>`
+      };
+
+      document.getElementById("atpOutputContent").innerHTML = htmlOut;
+      document.getElementById("atpOutputCard").classList.remove("hidden");
+    }
+
+    async function saveATPToDrive() {
+      if (!lastGeneratedATP) return;
+      const statusEl = document.getElementById("saveAtpStatus");
+      statusEl.textContent = "Menyimpan ke Google Drive & sheet Rekap CP-ATP...";
+      try {
+        const res = await fetch(GAS_CP_ATP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save_atp",
+            namaGuru: document.getElementById("inputNamaGuru").value.trim(),
+            nip: document.getElementById("inputNipGuru").value.trim(),
+            sekolah: document.getElementById("inputSekolah").value.trim(),
+            ...lastGeneratedATP
+          })
+        });
+        const json = await res.json();
+        statusEl.textContent = json.status === "success" ? "✅ " + json.message : "❌ " + json.message;
+        if (json.status === "success") loadDataFromServer();
+      } catch (e) {
+        statusEl.textContent = "❌ Pastikan URL GAS_CP_ATP_URL sudah diisi & di-deploy.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initUserSession();
+      populateSubjectDropdowns();
+      renderMapelStatusGrid([]);
+      loadDataFromServer();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

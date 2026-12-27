@@ -77,7 +77,7 @@
             1. CP-ATP — SIRANUK SDN Ranuklindungan I
           </h1>
           <p class="text-[11px] text-[#526c78] leading-tight">
-            Unggah CP & Penyusunan ATP 1 Semester (Permendikdasmen No. 13 Tahun 2025)
+            Unggah CP, Modul Ajar & Penyusunan ATP 1 Semester (Permendikdasmen No. 13 Tahun 2025)
           </p>
         </div>
       </div>
@@ -263,9 +263,34 @@
             <p id="jpBreakdownText" class="text-[11px] text-[#096b58] font-semibold mt-1"></p>
           </div>
 
+          <!-- BARIS BARU: ELEMEN UTAMA CP (KIRI) & UNGGAH MODUL AJAR (KANAN) -->
+          <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Kiri: Elemen Utama CP -->
+            <div>
+              <label class="block text-xs font-bold mb-1">Elemen Utama CP (otomatis terisi / dapat disesuaikan)</label>
+              <input id="atpElemen" type="text" placeholder="Contoh: Pemahaman IPAS; Keterampilan Proses" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium bg-slate-50" />
+            </div>
+
+            <!-- Kanan: Unggah Modul Ajar -->
+            <div>
+              <label class="block text-xs font-bold mb-1 text-[#096b58]">Unggah Modul Ajar (disimpan ke Drive & sheet <code>modul-ajar</code>)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="atpModulFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="flex-1 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs bg-emerald-50/40" />
+                <button type="button" onclick="handleUploadModulAjar()" id="btnUploadModul" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Unggah Modul
+                </button>
+              </div>
+              <p id="modulUploadStatus" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Opsional: Ringkasan / Fokus Materi dari Modul Ajar -->
           <div class="md:col-span-3">
-            <label class="block text-xs font-bold mb-1">Elemen Utama CP (otomatis terisi / dapat disesuaikan)</label>
-            <input id="atpElemen" type="text" placeholder="Contoh: Pemahaman IPAS; Keterampilan Proses" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium bg-slate-50 mb-2" />
+            <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar yang Diberikan ke Murid (opsional, memperkaya narasi ATP)</label>
+            <input id="atpModulRingkasan" type="text" placeholder="Contoh: Bab 1 Perubahan Wujud Zat & Siklus Air, Bab 2 Gaya dan Pengaruhnya terhadap Benda..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+          </div>
+
+          <div class="md:col-span-3">
             <label class="block text-xs font-bold mb-1">Dasar Capaian Pembelajaran (CP) — Otomatis dari Sheet / Edit Sesuai Unggahan</label>
             <textarea id="atpCpText" rows="5" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs leading-relaxed bg-slate-50" placeholder="CP akan terisi otomatis saat memilih Mata Pelajaran & Fase..."></textarea>
             <p id="atpCpSourceInfo" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
@@ -301,22 +326,42 @@
     </section>
 
     <!-- TAB 4: RIWAYAT REKAP CP-ATP -->
-    <section id="tab-rekap" class="tab-panel hidden card-panel p-5 sm:p-6">
-      <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-3">Riwayat Unggahan & ATP (Sheet Rekap CP-ATP)</h3>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-emerald-50 text-[#096b58] border-b border-emerald-200">
-              <th class="p-3">Tanggal</th>
-              <th class="p-3">Guru</th>
-              <th class="p-3">Mapel / Kelas</th>
-              <th class="p-3">Materi / Fokus</th>
-              <th class="p-3">Total JP</th>
-              <th class="p-3">Tautan</th>
-            </tr>
-          </thead>
-          <tbody id="rekapTableBody"></tbody>
-        </table>
+    <section id="tab-rekap" class="tab-panel hidden card-panel p-5 sm:p-6 space-y-6">
+      <div>
+        <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-3">Riwayat Unggahan & ATP (Sheet Rekap CP-ATP)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-50 text-[#096b58] border-b border-emerald-200">
+                <th class="p-3">Tanggal</th>
+                <th class="p-3">Guru</th>
+                <th class="p-3">Mapel / Kelas</th>
+                <th class="p-3">Materi / Fokus</th>
+                <th class="p-3">Total JP</th>
+                <th class="p-3">Tautan</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-base sm:text-lg font-extrabold text-[#143b53] mb-3">Riwayat Modul Ajar (Sheet <code>modul-ajar</code>)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-blue-50 text-[#143b53] border-b border-blue-200">
+                <th class="p-3">Tanggal</th>
+                <th class="p-3">Guru</th>
+                <th class="p-3">Mapel / Kelas</th>
+                <th class="p-3">Nama File Modul</th>
+                <th class="p-3">Tautan</th>
+              </tr>
+            </thead>
+            <tbody id="modulTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -328,7 +373,7 @@
 
   <script>
     // TEMPEL URL DEPLOYMENT GOOGLE APPS SCRIPT ANDA DI SINI
-    const GAS_CP_ATP_URL = "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec";
+    const GAS_CP_ATP_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
 
     // Basis data alokasi waktu resmi Permendikdasmen Nomor 13 Tahun 2025
     // Format: [Intrakurikuler/Smt, Kokurikuler/Smt, Total JP/Smt]
@@ -440,6 +485,7 @@
 
     let cpDatabase = [];
     let lastGeneratedATP = null;
+    let uploadedModulInfo = null;
 
     function getJpInfo(mapel, kelas) {
       const kData = JP_MATRIX[kelas] || JP_MATRIX["Kelas 4"];
@@ -587,6 +633,7 @@
           cpDatabase = json.cpList || [];
           renderMapelStatusGrid(cpDatabase);
           renderRekapTable(json.rekap || []);
+          renderModulTable(json.modulAjar || []);
           syncSelectedCP();
         }
       } catch (e) {
@@ -609,6 +656,27 @@
           <td class="p-3 font-bold">${r.totalJp ? r.totalJp + ' JP' : '-'}</td>
           <td class="p-3 space-x-2">
             ${r.pdfLink ? `<a href="${r.pdfLink}" target="_blank" class="text-emerald-700 font-bold underline">Berkas</a>` : ""}
+            ${r.folderUrl ? `<a href="${r.folderUrl}" target="_blank" class="text-blue-700 font-bold underline">Folder</a>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderModulTable(rows) {
+      const body = document.getElementById("modulTableBody");
+      if (!body) return;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada modul ajar diunggah.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.slice(0, 30).map(r => `
+        <tr class="border-b border-slate-100 hover:bg-blue-50/40">
+          <td class="p-3">${String(r.tanggal).slice(0, 10)}</td>
+          <td class="p-3 font-semibold">${r.namaGuru}</td>
+          <td class="p-3">${r.mapel} (${r.kelas})</td>
+          <td class="p-3">${r.fileName}</td>
+          <td class="p-3 space-x-2">
+            ${r.fileUrl ? `<a href="${r.fileUrl}" target="_blank" class="text-emerald-700 font-bold underline">Modul</a>` : ""}
             ${r.folderUrl ? `<a href="${r.folderUrl}" target="_blank" class="text-blue-700 font-bold underline">Folder</a>` : ""}
           </td>
         </tr>
@@ -657,6 +725,56 @@
       reader.readAsDataURL(file);
     }
 
+    async function handleUploadModulAjar() {
+      const fileInput = document.getElementById("atpModulFile");
+      const file = fileInput.files[0];
+      const statusEl = document.getElementById("modulUploadStatus");
+      const btn = document.getElementById("btnUploadModul");
+      if (!file) {
+        statusEl.textContent = "⚠️ Pilih file Modul Ajar terlebih dahulu.";
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = "Mengunggah Modul Ajar ke Google Drive & sheet 'modul-ajar'...";
+
+      const reader = new FileReader();
+      reader.onload = async function () {
+        const base64 = reader.result.split(",")[1];
+        try {
+          const res = await fetch(GAS_CP_ATP_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "upload_modul_ajar",
+              namaGuru: document.getElementById("inputNamaGuru").value.trim(),
+              nip: document.getElementById("inputNipGuru").value.trim(),
+              sekolah: document.getElementById("inputSekolah").value.trim(),
+              mataPelajaran: document.getElementById("atpMapel").value,
+              fase: document.getElementById("atpFase").value,
+              kelas: document.getElementById("atpKelas").value,
+              semester: document.getElementById("atpSemester").value,
+              ringkasan: document.getElementById("atpModulRingkasan").value.trim(),
+              fileName: file.name,
+              mimeType: file.type,
+              fileBase64: base64
+            })
+          });
+          const json = await res.json();
+          if (json.status === "success") {
+            uploadedModulInfo = json;
+            statusEl.innerHTML = `✅ ${json.message} (<a href="${json.fileUrl}" target="_blank" class="underline">Lihat File</a>)`;
+            loadDataFromServer();
+          } else {
+            statusEl.textContent = "❌ " + json.message;
+          }
+        } catch (err) {
+          statusEl.textContent = "❌ Pastikan URL GAS_CP_ATP_URL sudah diisi & di-deploy.";
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function generateATP() {
       const mapel = document.getElementById("atpMapel").value;
       const fase = document.getElementById("atpFase").value;
@@ -667,18 +785,22 @@
       const totalJp = parseInt(document.getElementById("atpTotalJp").value, 10) || 90;
       const elemen = document.getElementById("atpElemen").value.trim() || `Pemahaman ${mapel}`;
       const cpText = document.getElementById("atpCpText").value.trim() || `(Capaian Pembelajaran ${mapel} Fase ${fase})`;
+      const modulRingkasan = document.getElementById("atpModulRingkasan").value.trim();
+      const modulFileName = uploadedModulInfo ? uploadedModulInfo.fileName : (document.getElementById("atpModulFile").files[0]?.name || "");
       const jpInfo = getJpInfo(mapel, kelas);
 
-      // Membagi JP semester ke 4 alur utama
       const jp1 = Math.round(totalJp * 0.25);
       const jp2 = Math.round(totalJp * 0.25);
       const jp3 = Math.round(totalJp * 0.25);
       const jp4 = totalJp - (jp1 + jp2 + jp3);
 
-      // Rasional adaptif sesuai hasil asesmen diagnostik & lokasi
+      const refModulText = modulFileName
+        ? ` serta mengacu pada Modul Ajar <strong>${modulFileName}</strong>${modulRingkasan ? ` (fokus: ${modulRingkasan})` : ""}`
+        : (modulRingkasan ? ` dengan fokus materi Modul Ajar: <strong>${modulRingkasan}</strong>` : "");
+
       const rasionalConfig = {
         "25%": {
-          tp1Adj: `Mengidentifikasi konsep dasar ${mapel} secara bertahap dengan bantuan media konkret di lingkungan ${lokasi}.`,
+          tp1Adj: `Mengidentifikasi konsep dasar ${mapel} secara bertahap dengan bantuan media konkret di lingkungan ${lokasi}${modulRingkasan ? ` sesuai materi ${modulRingkasan}` : ""}.`,
           tp1Ras: `Penyesuaian kedalaman kompetensi diturunkan dari level "menganalisis" (relasional) menjadi "mengidentifikasi" (unistruktural) berdasarkan hasil asesmen diagnostik 25%.`,
           tp2Adj: `Menjelaskan keterkaitan materi dasar ${mapel} dalam contoh sederhana sehari-hari.`,
           tp2Ras: `Scaffolding intensif diberikan agar murid memahami konsep inti sebelum masuk ke penerapan kompleks.`,
@@ -688,7 +810,7 @@
           tp4Ras: `Fokus pada penguasaan konsep esensial dan kepercayaan diri murid.`
         },
         "50%": {
-          tp1Adj: `Menjelaskan konsep utama ${mapel} sesuai CP menggunakan bahasa sendiri dalam konteks ${lokasi}.`,
+          tp1Adj: `Menjelaskan konsep utama ${mapel} sesuai CP menggunakan bahasa sendiri dalam konteks ${lokasi}${modulRingkasan ? ` merujuk pada ${modulRingkasan}` : ""}.`,
           tp1Ras: `Penyesuaian kedalaman kompetensi dari "menganalisis" menjadi "menjelaskan" (multistruktural) sesuai kesiapan 50%.`,
           tp2Adj: `Menerapkan konsep ${mapel} dalam diskusi kelompok terstruktur dan LKPD berjenjang.`,
           tp2Ras: `Pendampingan terstruktur membantu murid menghubungkan konsep dengan fenomena di ${lokasi}.`,
@@ -698,7 +820,7 @@
           tp4Ras: `Memberi ruang umpan balik sejawat dan penguatan konsep.`
         },
         "75%": {
-          tp1Adj: `Menganalisis konsep dan hubungan antar-elemen ${mapel} secara utuh (digunakan utuh).`,
+          tp1Adj: `Menganalisis konsep dan hubungan antar-elemen ${mapel} secara utuh (digunakan utuh)${modulRingkasan ? ` berbasis ${modulRingkasan}` : ""}.`,
           tp1Ras: `Digunakan secara utuh karena kesiapan kompetensi siswa mencapai 75% (kategori mahir).`,
           tp2Adj: `Merancang pemecahan masalah nyata terkait ${mapel} di wilayah ${lokasi}.`,
           tp2Ras: `Pengayaan diberikan untuk menumbuhkan penalaran kritis dan kreatif.`,
@@ -709,7 +831,7 @@
         }
       }[kompetensi];
 
-      const narasi = `Alur Tujuan Pembelajaran (ATP) Transisi ${mapel} ${kelas} (${semester}) ini disusun untuk 1 semester penuh dengan total alokasi <strong>${totalJp} JP</strong> (Intrakurikuler: ${jpInfo.intra} JP / ${jpInfo.menitIntra.toLocaleString('id-ID')} menit; Kokurikuler: ${jpInfo.koku} JP) berdasarkan <strong>Permendikdasmen Nomor 13 Tahun 2025</strong>[cite: 2]. Penyesuaian tujuan pembelajaran dan rasional diselaraskan dengan karakteristik wilayah <strong>${lokasi}</strong> serta hasil asesmen diagnostik sebesar <strong>${kompetensi}</strong>.`;
+      const narasi = `Alur Tujuan Pembelajaran (ATP) Transisi ${mapel} ${kelas} (${semester}) ini disusun untuk 1 semester penuh dengan total alokasi <strong>${totalJp} JP</strong> (Intrakurikuler: ${jpInfo.intra} JP / ${jpInfo.menitIntra.toLocaleString('id-ID')} menit; Kokurikuler: ${jpInfo.koku} JP) berdasarkan <strong>Permendikdasmen Nomor 13 Tahun 2025</strong>. Penyesuaian tujuan pembelajaran dan rasional diselaraskan dengan karakteristik wilayah <strong>${lokasi}</strong>, hasil asesmen diagnostik sebesar <strong>${kompetensi}</strong>${refModulText}.`;
 
       const htmlOut = `
         <div class="text-center border-b-2 border-[#143b53] pb-3 mb-4">
@@ -773,7 +895,7 @@
         mataPelajaran: mapel,
         fase,
         kelas,
-        materi: `ATP Transisi 1 Semester (${semester}) — ${mapel}`,
+        materi: `ATP Transisi 1 Semester (${semester}) — ${mapel}${modulFileName ? ` [Modul: ${modulFileName}]` : ""}`,
         lingkungan: `Lokasi: ${lokasi} | Kompetensi Diagnostik: ${kompetensi}`,
         capaianPembelajaran: cpText,
         tujuanPembelajaran: "TP Reguler & TP Penyesuaian 4 tahap (terlampir pada tabel).",

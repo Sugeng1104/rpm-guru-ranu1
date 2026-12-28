@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator RPM (Rencana Pembelajaran Mendalam) — SIRANUK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- docx.js & FileSaver.js untuk export langsung ke .docx -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .btn-interactive {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-interactive:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .btn-interactive:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+    .readonly-locked {
+      background-color: #f1f5f9 !important;
+      color: #475569 !important;
+      cursor: not-allowed;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #1e293b;
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .doc-table th {
+      background-color: #e2e8f0;
+      font-weight: 700;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+  <!-- Header / Navbar -->
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold shadow">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">Generator RPM (Pembelajaran Mendalam)</h1>
+          <p class="text-xs text-slate-300">Terintegrasi SIRANUK SSO • Sumber Data CP-ATP • Ekspor .DOCX</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="cp-atp.html" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke CP-ATP
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Panel Form Konfigurasi -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 no-print">
+      <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings-2" class="w-5 h-5 text-amber-600"></i>
+          <h2 class="text-base font-bold text-slate-900">1. Identitas & Konfigurasi RPM</h2>
+        </div>
+        <span id="ssoStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> SIRANUK SSO Aktif
+        </span>
+      </div>
+
+      <form id="rpmForm" class="space-y-5">
+        <!-- Baris 1: Identitas Guru & Sekolah -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru <span class="text-emerald-600">(Otomatis SSO)</span></label>
+            <input type="text" id="namaGuru" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah <span class="text-emerald-600">(Otomatis SSO)</span></label>
+            <input type="text" id="namaSekolah" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+          </div>
+          <div>
+            <label for="nipGuru" class="block text-xs font-semibold text-slate-700 mb-1">NIP Guru <span class="text-amber-600">* (Input Manual)</span></label>
+            <input type="text" id="nipGuru" placeholder="Contoh: 197704112014061001" required
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Baris 2: Identitas Kepala Sekolah (untuk Tanda Tangan Dokumen) & Tahun -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Ajaran <span class="text-blue-600">(Otomatis)</span></label>
+            <input type="text" id="tahunAjaran" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+          </div>
+          <div>
+            <label for="namaKepsek" class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+            <input type="text" id="namaKepsek" value="Sutriono, S.Pd."
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div>
+            <label for="nipKepsek" class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+            <input type="text" id="nipKepsek" value="196706091993041001"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Baris 3: Mapel, Fase, Kelas, Semester (Sinkron dengan CP-ATP) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label for="mapel" class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
+            <select id="mapel" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="">-- Pilih Mapel --</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+              <option value="IPAS">IPAS</option>
+              <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+              <option value="Bahasa Inggris">Bahasa Inggris</option>
+              <option value="Seni Rupa">Seni Rupa</option>
+              <option value="PJOK">PJOK</option>
+              <option value="Bahasa Jawa">Bahasa Jawa</option>
+              <option value="PAI dan Budi Pekerti">PAI dan Budi Pekerti</option>
+            </select>
+          </div>
+          <div>
+            <label for="fase" class="block text-xs font-semibold text-slate-700 mb-1">Fase *</label>
+            <select id="fase" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="">-- Pilih Fase --</option>
+              <option value="A">Fase A (Kelas I–II)</option>
+              <option value="B">Fase B (Kelas III–IV)</option>
+              <option value="C">Fase C (Kelas V–VI)</option>
+            </select>
+          </div>
+          <div>
+            <label for="kelas" class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+            <select id="kelas" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="">-- Pilih Kelas --</option>
+            </select>
+          </div>
+          <div>
+            <label for="semester" class="block text-xs font-semibold text-slate-700 mb-1">Semester *</label>
+            <select id="semester" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="1">Semester 1 (Ganjil)</option>
+              <option value="2">Semester 2 (Genap)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Baris 4: Deteksi Otomatis ATP & Modul Ajar -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="atpStatusBox" class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2.5 text-xs">
+            <i data-lucide="database" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-slate-700">Status Data ATP (CP-ATP)</p>
+              <p id="atpStatusText" class="text-slate-500 mt-0.5">Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi ATP.</p>
+            </div>
+          </div>
+          <div id="modulStatusBox" class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2.5 text-xs">
+            <i data-lucide="book-open-check" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-slate-700">Status Modul Ajar Tersimpan</p>
+              <p id="modulStatusText" class="text-slate-500 mt-0.5">Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi Modul Ajar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 5: Field Otomatis dari Sistem (Kode TP/Elemen, Alokasi, Kompetensi Siswa) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode TP / Elemen <span class="text-blue-600">(Otomatis Sistem)</span></label>
+            <input type="text" id="kodeTpElemen" placeholder="Otomatis terisi dari ATP..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alokasi Rancangan <span class="text-blue-600">(Otomatis Sistem)</span></label>
+            <input type="text" id="alokasiRancangan" placeholder="Otomatis terisi sesuai rancangan Prota/Promes..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">
+            Kompetensi Siswa / Tujuan Pembelajaran <span class="text-blue-600">(Otomatis dari CP-ATP &amp; Terkunci)</span>
+          </label>
+          <textarea id="kompetensiSiswa" rows="2" placeholder="Akan terisi otomatis melanjutkan dari halaman CP-ATP dan tidak dapat diubah..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked resize-none" readonly></textarea>
+        </div>
+
+        <!-- Baris 6: Jumlah Pertemuan & Spesifik Materi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label for="jumlahPertemuan" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pertemuan Kegiatan Pembelajaran *</label>
+            <select id="jumlahPertemuan" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="1">1 Pertemuan</option>
+              <option value="2">2 Pertemuan</option>
+              <option value="3">3 Pertemuan</option>
+              <option value="4" selected>4 Pertemuan</option>
+              <option value="5">5 Pertemuan</option>
+              <option value="6">6 Pertemuan</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="spesifikMateri" class="block text-xs font-semibold text-slate-700 mb-1">
+              Spesifik Materi (Objek / Lokasi Kontekstual)
+            </label>
+            <input type="text" id="spesifikMateri"
+              placeholder="Contoh: Benda-benda bangun datar di ruang kelas SDN Ranuklindungan I, atau danau Ranu Grati..."
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">Tuliskan objek atau lokasi nyata yang relevan agar AI menyusun contoh, konteks, dan rekomendasi gambar yang sesuai.</p>
+          </div>
+        </div>
+
+        <!-- Opsi Gambar di Bagian C -->
+        <div class="flex items-center gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          <input type="checkbox" id="sertakanGambar" checked class="w-4 h-4 accent-amber-600 rounded" />
+          <label for="sertakanGambar" class="text-xs font-medium text-amber-900 cursor-pointer">
+            Sertakan / sematkan ilustrasi gambar yang relevan pada <strong>Bagian C. Pengalaman Belajar</strong> (jika materi membutuhkan visualisasi).
+          </label>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button type="button" id="btnDeteksiUlang" class="btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-300">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Cek Ulang CP-ATP &amp; Modul
+          </button>
+          <button type="submit" id="btnGenerate" class="btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold shadow">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Susun RPM Sekarang
+          </button>
+          <button type="button" id="btnDownloadDocx" disabled class="btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow">
+            <i data-lucide="file-down" class="w-4 h-4"></i> Unduh .DOCX
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Loading Indicator -->
+    <div id="loadingBox" class="hidden bg-white rounded-2xl border border-amber-200 p-8 text-center shadow-sm no-print">
+      <div class="inline-block w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-3"></div>
+      <p class="text-sm font-bold text-slate-800">Sedang menyusun Rencana Pembelajaran Mendalam (RPM)...</p>
+      <p class="text-xs text-slate-500 mt-1">Mengolah data ATP, menyusun rincian pertemuan, dan menyiapkan ilustrasi visual yang relevan.</p>
+    </div>
+
+    <!-- Preview Dokumen RPM -->
+    <section id="previewSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 no-print">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="w-5 h-5 text-emerald-600"></i>
+          <h2 class="text-base font-bold text-slate-900">Pratinjau Dokumen RPM (Sesuai Format Template)</h2>
+        </div>
+        <button type="button" onclick="window.print()" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+          <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+        </button>
+      </div>
+      <div id="previewContent" class="prose max-w-none text-slate-900"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BACKEND & SSO
+    // =========================================================================
+    // Ganti dengan URL Web App Google Apps Script Anda jika sudah terdeploy
+    const API_URL = ""; 
+
+    // Mapping Fase -> Kelas (Sinkron dengan cp-atp.html)
+    const KELAS_BY_FASE = {
+      A: ["I", "II"],
+      B: ["III", "IV"],
+      C: ["V", "VI"]
+    };
+
+    // Prefix kode TP per mapel
+    const KODE_MAPEL = {
+      "Matematika": "MTK",
+      "Bahasa Indonesia": "BIN",
+      "IPAS": "IPAS",
+      "Pendidikan Pancasila": "PPKN",
+      "Bahasa Inggris": "BIG",
+      "Seni Rupa": "SRP",
+      "PJOK": "PJOK",
+      "Bahasa Jawa": "BJW",
+      "PAI dan Budi Pekerti": "PAI"
+    };
+
+    // State data hasil generate untuk keperluan export .docx
+    let currentRpmData = null;
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initSsoAndTahun();
+      bindEvents();
+    });
+
+    function initSsoAndTahun() {
+      // Ambil data dari SIRANUK SSO (localStorage / sessionStorage)
+      const ssoNama = localStorage.getItem("siranuk_nama") || sessionStorage.getItem("siranuk_nama") || "Sugeng Hidayat, S.Pd.";
+      const ssoSekolah = localStorage.getItem("siranuk_sekolah") || sessionStorage.getItem("siranuk_sekolah") || "SDN RANUKLINDUNGAN I";
+
+      document.getElementById("namaGuru").value = ssoNama;
+      document.getElementById("namaSekolah").value = ssoSekolah;
+
+      // Hitung Tahun Ajaran otomatis (Juli–Juni)
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const tahunAjaran = month >= 7 ? `${year}–${year + 1}` : `${year - 1}–${year}`;
+      document.getElementById("tahunAjaran").value = tahunAjaran;
+    }
+
+    function bindEvents() {
+      const faseEl = document.getElementById("fase");
+      const kelasEl = document.getElementById("kelas");
+      const mapelEl = document.getElementById("mapel");
+      const semEl = document.getElementById("semester");
+
+      faseEl.addEventListener("change", () => {
+        const list = KELAS_BY_FASE[faseEl.value] || [];
+        kelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
+          list.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
+        updateAutoFields();
+      });
+
+      [mapelEl, kelasEl, semEl].forEach(el => {
+        el.addEventListener("change", updateAutoFields);
+      });
+
+      document.getElementById("btnDeteksiUlang").addEventListener("click", updateAutoFields);
+      document.getElementById("rpmForm").addEventListener("submit", handleGenerateRpm);
+      document.getElementById("btnDownloadDocx").addEventListener("click", exportToDocx);
+    }
+
+    // Deteksi otomatis ATP & Modul Ajar berdasarkan Mapel, Fase, Kelas, Semester
+    async function updateAutoFields() {
+      const mapel = document.getElementById("mapel").value;
+      const fase = document.getElementById("fase").value;
+      const kelas = document.getElementById("kelas").value;
+      const semester = document.getElementById("semester").value;
+
+      const atpText = document.getElementById("atpStatusText");
+      const modulText = document.getElementById("modulStatusText");
+      const atpBox = document.getElementById("atpStatusBox");
+      const modulBox = document.getElementById("modulStatusBox");
+
+      if (!mapel || !fase || !kelas || !semester) {
+        atpText.textContent = "Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi ATP.";
+        modulText.textContent = "Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi Modul Ajar.";
+        return;
+      }
+
+      // Set default otomatis sementara menunggu response backend
+      const prefix = KODE_MAPEL[mapel] || "TP";
+      const jml = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 4;
+      document.getElementById("kodeTpElemen").value = `${prefix}-${kelas}-01 / Elemen terkait ${mapel}`;
+      document.getElementById("alokasiRancangan").value = `${jml * 3} JP sesuai rancangan Prota/Promes; penjadwalan mengikuti Promes final`;
+
+      // Cek cache localStorage dari halaman cp-atp.html (fallback cepat)
+      const cachedKompetensi = localStorage.getItem(`cp_atp_kompetensi_${mapel}_${kelas}_${semester}`) || "";
+      if (cachedKompetensi) {
+        document.getElementById("kompetensiSiswa").value = cachedKompetensi;
+      }
+
+      // Jika URL API backend sudah diset, panggil Apps Script
+      if (API_URL) {
+        try {
+          const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.atpFound) {
+            setStatusBox(atpBox, atpText, true, `ATP terdeteksi: ${data.atpLabel || "Tersedia di Rekap CP-ATP"}`);
+            if (data.kodeTpElemen) document.getElementById("kodeTpElemen").value = data.kodeTpElemen;
+            if (data.alokasi) document.getElementById("alokasiRancangan").value = data.alokasi;
+            if (data.kompetensiSiswa) document.getElementById("kompetensiSiswa").value = data.kompetensiSiswa;
+          } else {
+            setStatusBox(atpBox, atpText, false, "ATP belum ditemukan untuk kombinasi ini. Silakan buat dulu di CP-ATP.");
+          }
+
+          if (data.modulFound) {
+            setStatusBox(modulBox, modulText, true, `Modul Ajar tersimpan: ${data.modulTitle || "Terdeteksi di Drive"}`);
+          } else {
+            setStatusBox(modulBox, modulText, false, "Modul Ajar belum diunggah untuk kombinasi ini.");
+          }
+        } catch (err) {
+          console.warn("Gagal mengambil konteks dari server:", err);
+          setStatusBox(atpBox, atpText, false, "Koneksi server belum aktif (menggunakan data lokal).");
+          setStatusBox(modulBox, modulText, false, "Koneksi server belum aktif.");
+        }
+      } else {
+        // Mode demo / offline preview
+        setStatusBox(atpBox, atpText, true, `Siap digunakan (sinkronisasi ${mapel} Kelas ${kelas} Semester ${semester}).`);
+        setStatusBox(modulBox, modulText, false, "Menunggu koneksi API_URL Google Apps Script untuk membaca Drive.");
+        if (!document.getElementById("kompetensiSiswa").value) {
+          document.getElementById("kompetensiSiswa").value =
+            `Peserta didik mampu memahami dan menerapkan konsep utama ${mapel} Kelas ${kelas} Semester ${semester} berdasarkan ATP sekolah.`;
+        }
+      }
+    }
+
+    function setStatusBox(box, textEl, isOk, msg) {
+      textEl.textContent = msg;
+      box.className = isOk
+        ? "p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex items-start gap-2.5 text-xs text-emerald-900"
+        : "p-3 rounded-xl border border-amber-200 bg-amber-50 flex items-start gap-2.5 text-xs text-amber-900";
+    }
+
+    // =========================================================================
+    // PENYUSUNAN RPM (AI BACKEND / STRUKTUR TEMPLATE)
+    // =========================================================================
+    async function handleGenerateRpm(e) {
+      e.preventDefault();
+
+      const payload = {
+        namaGuru: document.getElementById("namaGuru").value,
+        namaSekolah: document.getElementById("namaSekolah").value,
+        nipGuru: document.getElementById("nipGuru").value.trim(),
+        tahunAjaran: document.getElementById("tahunAjaran").value,
+        namaKepsek: document.getElementById("namaKepsek").value.trim(),
+        nipKepsek: document.getElementById("nipKepsek").value.trim(),
+        mapel: document.getElementById("mapel").value,
+        fase: document.getElementById("fase").value,
+        kelas: document.getElementById("kelas").value,
+        semester: document.getElementById("semester").value,
+        kodeTpElemen: document.getElementById("kodeTpElemen").value,
+        alokasiRancangan: document.getElementById("alokasiRancangan").value,
+        kompetensiSiswa: document.getElementById("kompetensiSiswa").value,
+        jumlahPertemuan: parseInt(document.getElementById("jumlahPertemuan").value, 10),
+        spesifikMateri: document.getElementById("spesifikMateri").value.trim(),
+        sertakanGambar: document.getElementById("sertakanGambar").checked
+      };
+
+      document.getElementById("loadingBox").classList.remove("hidden");
+      document.getElementById("previewSection").classList.add("hidden");
+      document.getElementById("btnGenerate").disabled = true;
+
+      try {
+        if (API_URL) {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "generateRpmAI", data: payload })
+          });
+          const result = await res.json();
+          if (result && result.rpm) {
+            currentRpmData = result.rpm;
+          } else {
+            currentRpmData = buildStructuredRpmFallback(payload);
+          }
+        } else {
+          // Simulasi cepat agar struktur langsung dapat diuji & diekspor .docx
+          await new Promise(r => setTimeout(r, 800));
+          currentRpmData = buildStructuredRpmFallback(payload);
+        }
+
+        renderPreview(currentRpmData);
+        document.getElementById("btnDownloadDocx").disabled = false;
+        document.getElementById("previewSection").classList.remove("hidden");
+        document.getElementById("previewSection").scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        alert("Terjadi kendala saat menyusun RPM: " + err.message);
+      } finally {
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("btnGenerate").disabled = false;
+      }
+    }
+
+    function buildStructuredRpmFallback(p) {
+      const konteks = p.spesifikMateri || `lingkungan kelas dan sekitar ${p.namaSekolah}`;
+      const fokusTahap = [
+        "Memahami, Joyful dan Bermakna",
+        "Mengaplikasi, Joyful dan Bermakna",
+        "Mengaplikasi dan Mengomunikasikan",
+        "Merefleksi dan Asesmen",
+        "Pendalaman dan Penguatan Konsep",
+        "Evaluasi dan Proyek Mini"
+      ];
+
+      const pertemuan = [];
+      for (let i = 1; i <= p.jumlahPertemuan; i++) {
+        const tahap = fokusTahap[(i - 1) % fokusTahap.length];
+        pertemuan.push({
+          label: `Pertemuan ${i}\n(alokasi mengikuti Promes)`,
+          kegiatanAwal: `Kegiatan Awal (10 menit) — Mindful\n1. Guru menyapa dan memeriksa kesiapan murid.\n2. Guru mengaitkan pengalaman murid terkait ${konteks} dengan tujuan serta pertanyaan pemantik.\n3. Guru menyampaikan kriteria keberhasilan.`,
+          kegiatanInti: `Kegiatan Inti (50 menit) — ${tahap}\n1. Eksplorasi/Orientasi (10 menit): murid mengamati contoh nyata atau objek terkait ${konteks}.\n2. Pemodelan/Praktik (20 menit): murid mendiskusikan dan menyelesaikan tugas bertingkat pada LKPD untuk mencapai kompetensi: ${p.kompetensiSiswa}.\n3. Uji Gagasan/Presentasi (15 menit): kelompok mempresentasikan hasil dan alasan.\n4. Penguatan (5 menit): guru meluruskan miskonsepsi dan memberi penguatan.`,
+          kegiatanPenutup: `Kegiatan Penutup (10 menit) — Refleksi\n1. Murid menyebutkan satu hal yang dipahami dan satu hal yang perlu diperbaiki.\n2. Guru memberikan umpan balik serta tindak lanjut.`,
+          gambarCaption: p.sertakanGambar
+            ? `Ilustrasi visual pembelajaran Pertemuan ${i}: ${konteks} (${p.mapel} Kelas ${p.kelas})`
+            : null,
+          gambarDataUrl: p.sertakanGambar ? createPlaceholderIllustration(`Pertemuan ${i}: ${p.mapel}`, konteks) : null
+        });
+      }
+
+      return {
+        ...p,
+        identifikasi: {
+          pesertaDidik: "Asesmen awal untuk memetakan pengetahuan prasyarat, minat, dan kebutuhan dukungan; hasil digunakan untuk diferensiasi.",
+          materiInti: `${p.mapel} — ${konteks}`,
+          dimensiProfil: "Penalaran kritis, kemandirian, komunikasi, kolaborasi"
+        },
+        desain: {
+          acuanCp: `Elemen terkait ${p.mapel} Fase ${p.fase}; rumusan CP lengkap mengacu pada dokumen CP resmi dan ATP sekolah.`,
+          tujuanPembelajaran: p.kompetensiSiswa,
+          penyesuaianAtp: `${p.kompetensiSiswa} melalui benda konkret, model gambar, dan masalah sehari-hari (${konteks}).`,
+          lintasDisiplin: "Bahasa Indonesia (menjelaskan strategi dan alasan); IPAS (data dan konteks pengukuran) sesuai relevansi.",
+          praktikPedagogis: "Eksplorasi konkret–gambar–simbol, diskusi dan pemecahan masalah",
+          kemitraanLingkungan: `Kelas dan lingkungan ${p.namaSekolah} / ${konteks}`,
+          digital: "Papan interaktif/proyektor untuk simulasi; alternatif manipulatif fisik"
+        },
+        pertemuan,
+        asesmen: {
+          awal: "Pertanyaan pemantik dan cek kemampuan prasyarat yang relevan dengan tujuan.",
+          formatif: "Observasi proses, hasil LKPD, umpan balik, dan tiket keluar.",
+          akhir: `Tugas/produk/unjuk kerja individual yang mengukur tujuan: ${p.kompetensiSiswa}`,
+          kktp: "Belum berkembang; Mulai berkembang; Berkembang sesuai harapan; Berkembang sangat baik. Kriteria spesifik: ketepatan, alasan, dan penerapan.",
+          tindakLanjut: "Pendampingan terarah bagi murid yang membutuhkan; pengayaan kontekstual bagi yang sudah menguasai."
+        }
+      };
+    }
+
+    // Membuat ilustrasi PNG sederhana (data URL) yang bisa langsung disematkan di preview & .docx
+    function createPlaceholderIllustration(title, subtitle) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FAF8F5";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(12, 12, canvas.width - 24, 42);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`MEDIA VISUAL • ${title}`, 28, 39);
+      ctx.fillStyle = "#334155";
+      ctx.font = "15px sans-serif";
+      wrapCanvasText(ctx, `Konteks/Objek: ${subtitle}`, 28, 95, 580, 24);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "italic 13px sans-serif";
+      ctx.fillText("Ganti dengan gambar ilustrasi dari server AI / aset lokal bila diperlukan.", 28, 204);
+      return canvas.toDataURL("image/png");
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // =========================================================================
+    // RENDER PRATINJAU HTML
+    // =========================================================================
+    function renderPreview(d) {
+      const container = document.getElementById("previewContent");
+      const esc = s => String(s || "").replace(/\n/g, "<br/>");
+
+      let pertemuanRows = d.pertemuan.map(pt => `
+        <tr>
+          <td style="width:22%; font-weight:700;">${esc(pt.label)}</td>
+          <td>
+            <div style="margin-bottom:6px;">${esc(pt.kegiatanAwal)}</div>
+            <div style="margin-bottom:6px;">${esc(pt.kegiatanInti)}</div>
+            <div style="margin-bottom:6px;">${esc(pt.kegiatanPenutup)}</div>
+            ${pt.gambarDataUrl ? `
+              <div style="margin-top:8px; padding:6px; border:1px dashed #94a3b8; border-radius:6px; background:#FAF8F5;">
+                <img src="${pt.gambarDataUrl}" alt="${pt.gambarCaption || 'Ilustrasi'}" style="max-width:100%; height:auto; display:block; margin:0 auto;" />
+                <div style="font-size:11px; color:#475569; text-align:center; margin-top:4px;"><em>${pt.gambarCaption}</em></div>
+              </div>
+            ` : ""}
+          </td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <div style="text-align:center; margin-bottom:14px;">
+          <h3 style="margin:0; font-size:18px; font-weight:800;">RENCANA PEMBELAJARAN MENDALAM (RPM)</h3>
+          <p style="margin:4px 0 0; font-size:13px; font-weight:700; color:#334155;">
+            ${d.mapel.toUpperCase()} • KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}
+          </p>
+        </div>
+
+        <table class="doc-table">
+          <tr><th style="width:28%;">Identitas</th><th>Keterangan</th></tr>
+          <tr><td>Sekolah / Tahun</td><td>${d.namaSekolah} / ${d.tahunAjaran}</td></tr>
+          <tr><td>Guru / NIP</td><td>${d.namaGuru} / ${d.nipGuru}</td></tr>
+          <tr><td>Kode TP / Elemen</td><td>${d.kodeTpElemen}</td></tr>
+          <tr><td>Alokasi rancangan</td><td>${d.alokasiRancangan}</td></tr>
+        </table>
+
+        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">A. Identifikasi</h4>
+        <table class="doc-table">
+          <tr><th style="width:28%;">Aspek</th><th>Uraian</th></tr>
+          <tr><td>Peserta didik</td><td>${d.identifikasi.pesertaDidik}</td></tr>
+          <tr><td>Materi inti</td><td>${d.identifikasi.materiInti}</td></tr>
+          <tr><td>Dimensi profil lulusan</td><td>${d.identifikasi.dimensiProfil}</td></tr>
+        </table>
+
+        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">B. Desain Pembelajaran</h4>
+        <table class="doc-table">
+          <tr><th style="width:28%;">Komponen</th><th>Rancangan</th></tr>
+          <tr><td>Acuan CP</td><td>${d.desain.acuanCp}</td></tr>
+          <tr><td>Tujuan pembelajaran</td><td>${d.desain.tujuanPembelajaran}</td></tr>
+          <tr><td>Penyesuaian ATP</td><td>${d.desain.penyesuaianAtp}</td></tr>
+          <tr><td>Lintas disiplin</td><td>${d.desain.lintasDisiplin}</td></tr>
+          <tr><td>Praktik pedagogis</td><td>${d.desain.praktikPedagogis}</td></tr>
+          <tr><td>Kemitraan &amp; lingkungan</td><td>${d.desain.kemitraanLingkungan}</td></tr>
+          <tr><td>Digital</td><td>${d.desain.digital}</td></tr>
+        </table>
+
+        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">C. Pengalaman Belajar (rincian kegiatan setiap pertemuan)</h4>
+        <table class="doc-table">
+          <tr><th style="width:22%;">Pertemuan</th><th>Kegiatan Pembelajaran</th></tr>
+          ${pertemuanRows}
+        </table>
+
+        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">D. Asesmen dan Tindak Lanjut</h4>
+        <table class="doc-table">
+          <tr><th style="width:28%;">Komponen</th><th>Instrumen / bukti</th></tr>
+          <tr><td>Awal</td><td>${d.asesmen.awal}</td></tr>
+          <tr><td>Formatif</td><td>${d.asesmen.formatif}</td></tr>
+          <tr><td>Akhir rangkaian</td><td>${d.asesmen.akhir}</td></tr>
+          <tr><td>Kriteria KKTP</td><td>${d.asesmen.kktp}</td></tr>
+          <tr><td>Tindak lanjut</td><td>${d.asesmen.tindakLanjut}</td></tr>
+        </table>
+
+        <p style="font-size:12px; color:#334155; margin-top:10px;">
+          <strong>Lampiran kerja:</strong> LKPD kasus, lembar observasi, rubrik spesifik TP, bahan bacaan/gambar, refleksi murid (dikembangkan pada tahap LKPD dan asesmen).
+        </p>
+
+        <table style="width:100%; border:none; margin-top:24px; font-size:13px;">
+          <tr>
+            <td style="width:50%; text-align:center; border:none;">
+              Mengetahui, Kepala Sekolah<br/><br/><br/><br/>
+              <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
+            </td>
+            <td style="width:50%; text-align:center; border:none;">
+              Guru Kelas ${d.kelas}<br/><br/><br/><br/>
+              <strong>${d.namaGuru}</strong><br/>NIP. ${d.nipGuru}
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // EKSPOR LANGSUNG KE .DOCX (SESUAI FORMAT TEMPLATE)
+    // =========================================================================
+    async function exportToDocx() {
+      if (!currentRpmData) return;
+      const d = currentRpmData;
+      const { Document, Packer, Paragraph, Table, TableRow, TableCell, WidthType, AlignmentType, TextRun, HeadingLevel, BorderStyle, ImageRun } = window.docx;
+
+      const cell = (text, bold = false, widthPct = null, shade = null) => {
+        const lines = String(text || "").split("\n");
+        const opts = {
+          children: lines.map(ln => new Paragraph({ children: [new TextRun({ text: ln, bold, size: 20 })] })),
+          margins: { top: 80, bottom: 80, left: 100, right: 100 }
+        };
+        if (widthPct) opts.width = { size: widthPct, type: WidthType.PERCENTAGE };
+        if (shade) opts.shading = { fill: shade };
+        return new TableCell(opts);
+      };
+
+      const makeTable = (rows) => new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows
+      });
+
+      const pertemuanRows = [
+        new TableRow({ children: [cell("Pertemuan", true, 22, "E2E8F0"), cell("Kegiatan Pembelajaran", true, 78, "E2E8F0")] })
+      ];
+
+      for (const pt of d.pertemuan) {
+        const children = [
+          new Paragraph({ children: [new TextRun({ text: pt.kegiatanAwal, size: 20 })] }),
+          new Paragraph({ children: [new TextRun({ text: pt.kegiatanInti, size: 20 })] }),
+          new Paragraph({ children: [new TextRun({ text: pt.kegiatanPenutup, size: 20 })] })
+        ];
+
+        if (pt.gambarDataUrl) {
+          const base64 = pt.gambarDataUrl.split(",")[1];
+          const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+          children.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new ImageRun({ data: bytes, transformation: { width: 420, height: 158 } })]
+          }));
+          children.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: pt.gambarCaption || "", italics: true, size: 18 })]
+          }));
+        }
+
+        pertemuanRows.push(new TableRow({
+          children: [
+            cell(pt.label, true, 22),
+            new TableCell({ width: { size: 78, type: WidthType.PERCENTAGE }, children, margins: { top: 80, bottom: 80, left: 100, right: 100 } })
+          ]
+        }));
+      }
+
+      const doc = new Document({
+        sections: [{
+          children: [
+            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "RENCANA PEMBELAJARAN MENDALAM (RPM)", bold: true, size: 28 })] }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 200 },
+              children: [new TextRun({ text: `${d.mapel.toUpperCase()} • KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}`, bold: true, size: 22 })]
+            }),
+
+            makeTable([
+              new TableRow({ children: [cell("Identitas", true, 28, "E2E8F0"), cell("Keterangan", true, 72, "E2E8F0")] }),
+              new TableRow({ children: [cell("Sekolah / Tahun", false, 28), cell(`${d.namaSekolah} / ${d.tahunAjaran}`, false, 72)] }),
+              new TableRow({ children: [cell("Guru / NIP", false, 28), cell(`${d.namaGuru} / ${d.nipGuru}`, false, 72)] }),
+              new TableRow({ children: [cell("Kode TP / Elemen", false, 28), cell(d.kodeTpElemen, false, 72)] }),
+              new TableRow({ children: [cell("Alokasi rancangan", false, 28), cell(d.alokasiRancangan, false, 72)] })
+            ]),
+
+            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "A. Identifikasi", bold: true, size: 22 })] }),
+            makeTable([
+              new TableRow({ children: [cell("Aspek", true, 28, "E2E8F0"), cell("Uraian", true, 72, "E2E8F0")] }),
+              new TableRow({ children: [cell("Peserta didik", false, 28), cell(d.identifikasi.pesertaDidik, false, 72)] }),
+              new TableRow({ children: [cell("Materi inti", false, 28), cell(d.identifikasi.materiInti, false, 72)] }),
+              new TableRow({ children: [cell("Dimensi profil lulusan", false, 28), cell(d.identifikasi.dimensiProfil, false, 72)] })
+            ]),
+
+            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "B. Desain Pembelajaran", bold: true, size: 22 })] }),
+            makeTable([
+              new TableRow({ children: [cell("Komponen", true, 28, "E2E8F0"), cell("Rancangan", true, 72, "E2E8F0")] }),
+              new TableRow({ children: [cell("Acuan CP", false, 28), cell(d.desain.acuanCp, false, 72)] }),
+              new TableRow({ children: [cell("Tujuan pembelajaran", false, 28), cell(d.desain.tujuanPembelajaran, false, 72)] }),
+              new TableRow({ children: [cell("Penyesuaian ATP", false, 28), cell(d.desain.penyesuaianAtp, false, 72)] }),
+              new TableRow({ children: [cell("Lintas disiplin", false, 28), cell(d.desain.lintasDisiplin, false, 72)] }),
+              new TableRow({ children: [cell("Praktik pedagogis", false, 28), cell(d.desain.praktikPedagogis, false, 72)] }),
+              new TableRow({ children: [cell("Kemitraan & lingkungan", false, 28), cell(d.desain.kemitraanLingkungan, false, 72)] }),
+              new TableRow({ children: [cell("Digital", false, 28), cell(d.desain.digital, false, 72)] })
+            ]),
+
+            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "C. Pengalaman Belajar (rincian kegiatan setiap pertemuan)", bold: true, size: 22 })] }),
+            makeTable(pertemuanRows),
+
+            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "D. Asesmen dan Tindak Lanjut", bold: true, size: 22 })] }),
+            makeTable([
+              new TableRow({ children: [cell("Komponen", true, 28, "E2E8F0"), cell("Instrumen / bukti", true, 72, "E2E8F0")] }),
+              new TableRow({ children: [cell("Awal", false, 28), cell(d.asesmen.awal, false, 72)] }),
+              new TableRow({ children: [cell("Formatif", false, 28), cell(d.asesmen.formatif, false, 72)] }),
+              new TableRow({ children: [cell("Akhir rangkaian", false, 28), cell(d.asesmen.akhir, false, 72)] }),
+              new TableRow({ children: [cell("Kriteria KKTP", false, 28), cell(d.asesmen.kktp, false, 72)] }),
+              new TableRow({ children: [cell("Tindak lanjut", false, 28), cell(d.asesmen.tindakLanjut, false, 72)] })
+            ]),
+
+            new Paragraph({
+              spacing: { before: 160, after: 200 },
+              children: [new TextRun({ text: "Lampiran kerja: LKPD kasus, lembar observasi, rubrik spesifik TP, bahan bacaan/gambar, refleksi murid (dikembangkan pada tahap LKPD dan asesmen).", italics: true, size: 19 })]
+            }),
+
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: {
+                top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+                left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
+                insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
+              },
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui, Kepala Sekolah", size: 20 })] }),
+                        new Paragraph({ spacing: { before: 500 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaKepsek, bold: true, size: 20 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipKepsek}`, size: 20 })] })
+                      ]
+                    }),
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Guru Kelas ${d.kelas}`, size: 20 })] }),
+                        new Paragraph({ spacing: { before: 500 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaGuru, bold: true, size: 20 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipGuru}`, size: 20 })] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const fileName = `RPM_${d.mapel.replace(/\s+/g, "_")}_Kelas_${d.kelas}_Sem_${d.semester}.docx`;
+      saveAs(blob, fileName);
+    }
+  </script>
+</body>
+</html>

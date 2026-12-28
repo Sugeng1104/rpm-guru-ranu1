@@ -107,7 +107,7 @@
           </div>
         </div>
 
-        <!-- Baris 2: Identitas Kepala Sekolah (untuk Tanda Tangan Dokumen) & Tahun -->
+        <!-- Baris 2: Tahun Ajaran & Kepala Sekolah -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Ajaran <span class="text-blue-600">(Otomatis)</span></label>
@@ -125,8 +125,8 @@
           </div>
         </div>
 
-        <!-- Baris 3: Mapel, Fase, Kelas, Semester (Sinkron dengan CP-ATP) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+        <!-- Baris 3: Mapel, BAB (dari CP-ATP), Fase, Kelas, Semester -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 pt-2 border-t border-slate-100">
           <div>
             <label for="mapel" class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
             <select id="mapel" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
@@ -140,6 +140,12 @@
               <option value="PJOK">PJOK</option>
               <option value="Bahasa Jawa">Bahasa Jawa</option>
               <option value="PAI dan Budi Pekerti">PAI dan Budi Pekerti</option>
+            </select>
+          </div>
+          <div>
+            <label for="bab" class="block text-xs font-semibold text-slate-700 mb-1">BAB (dari CP-ATP) *</label>
+            <select id="bab" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="">-- Pilih BAB --</option>
             </select>
           </div>
           <div>
@@ -172,7 +178,7 @@
             <i data-lucide="database" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
             <div>
               <p class="font-semibold text-slate-700">Status Data ATP (CP-ATP)</p>
-              <p id="atpStatusText" class="text-slate-500 mt-0.5">Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi ATP.</p>
+              <p id="atpStatusText" class="text-slate-500 mt-0.5">Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi BAB &amp; ATP.</p>
             </div>
           </div>
           <div id="modulStatusBox" class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2.5 text-xs">
@@ -184,23 +190,23 @@
           </div>
         </div>
 
-        <!-- Baris 5: Field Otomatis dari Sistem (Kode TP/Elemen, Alokasi, Kompetensi Siswa) -->
+        <!-- Baris 5: Field Otomatis dari Sistem -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode TP / Elemen <span class="text-blue-600">(Otomatis Sistem)</span></label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode TP / Elemen <span class="text-blue-600">(Otomatis Sesuai Materi)</span></label>
             <input type="text" id="kodeTpElemen" placeholder="Otomatis terisi dari ATP..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Alokasi Rancangan <span class="text-blue-600">(Otomatis Sistem)</span></label>
-            <input type="text" id="alokasiRancangan" placeholder="Otomatis terisi sesuai rancangan Prota/Promes..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alokasi Rancangan <span class="text-blue-600">(Otomatis Sistem: 1 JP = 35 menit)</span></label>
+            <input type="text" id="alokasiRancangan" placeholder="2 JP (35 menit × 2)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked" readonly />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">
-            Kompetensi Siswa / Tujuan Pembelajaran <span class="text-blue-600">(Otomatis dari CP-ATP &amp; Terkunci)</span>
+            Kompetensi Siswa / Tujuan Pembelajaran <span class="text-blue-600">(Otomatis Menyesuaikan BAB &amp; Terkunci)</span>
           </label>
-          <textarea id="kompetensiSiswa" rows="2" placeholder="Akan terisi otomatis melanjutkan dari halaman CP-ATP dan tidak dapat diubah..."
+          <textarea id="kompetensiSiswa" rows="2" placeholder="Akan terisi otomatis sesuai BAB yang dipilih dari halaman CP-ATP..."
             class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked resize-none" readonly></textarea>
         </div>
 
@@ -209,12 +215,12 @@
           <div>
             <label for="jumlahPertemuan" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pertemuan Kegiatan Pembelajaran *</label>
             <select id="jumlahPertemuan" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-              <option value="1">1 Pertemuan</option>
-              <option value="2">2 Pertemuan</option>
-              <option value="3">3 Pertemuan</option>
-              <option value="4" selected>4 Pertemuan</option>
-              <option value="5">5 Pertemuan</option>
-              <option value="6">6 Pertemuan</option>
+              <option value="1">1 Pertemuan (1 JP)</option>
+              <option value="2" selected>2 Pertemuan (2 JP)</option>
+              <option value="3">3 Pertemuan (3 JP)</option>
+              <option value="4">4 Pertemuan (4 JP)</option>
+              <option value="5">5 Pertemuan (5 JP)</option>
+              <option value="6">6 Pertemuan (6 JP)</option>
             </select>
           </div>
           <div class="md:col-span-2">
@@ -255,7 +261,7 @@
     <div id="loadingBox" class="hidden bg-white rounded-2xl border border-amber-200 p-8 text-center shadow-sm no-print">
       <div class="inline-block w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-3"></div>
       <p class="text-sm font-bold text-slate-800">Sedang menyusun Rencana Pembelajaran Mendalam (RPM)...</p>
-      <p class="text-xs text-slate-500 mt-1">Mengolah data ATP, menyusun rincian pertemuan, dan menyiapkan ilustrasi visual yang relevan.</p>
+      <p class="text-xs text-slate-500 mt-1">Mengolah data ATP, menyesuaikan BAB &amp; Tujuan Pembelajaran, serta menyiapkan ilustrasi visual.</p>
     </div>
 
     <!-- Preview Dokumen RPM -->
@@ -280,14 +286,12 @@
     // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
 
-    // Mapping Fase -> Kelas (Sinkron dengan cp-atp.html)
     const KELAS_BY_FASE = {
       A: ["I", "II"],
       B: ["III", "IV"],
       C: ["V", "VI"]
     };
 
-    // Prefix kode TP per mapel
     const KODE_MAPEL = {
       "Matematika": "MTK",
       "Bahasa Indonesia": "BIN",
@@ -300,25 +304,23 @@
       "PAI dan Budi Pekerti": "PAI"
     };
 
-    // State data hasil generate untuk keperluan export .docx
     let currentRpmData = null;
+    let cachedBabList = [];
 
-    // Inisialisasi saat halaman dimuat
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       initSsoAndTahun();
+      updateAlokasiRancangan();
       bindEvents();
     });
 
     function initSsoAndTahun() {
-      // Ambil data dari SIRANUK SSO (localStorage / sessionStorage)
       const ssoNama = localStorage.getItem("siranuk_nama") || sessionStorage.getItem("siranuk_nama") || "Sugeng Hidayat, S.Pd.";
       const ssoSekolah = localStorage.getItem("siranuk_sekolah") || sessionStorage.getItem("siranuk_sekolah") || "SDN RANUKLINDUNGAN I";
 
       document.getElementById("namaGuru").value = ssoNama;
       document.getElementById("namaSekolah").value = ssoSekolah;
 
-      // Hitung Tahun Ajaran otomatis (Juli–Juni)
       const now = new Date();
       const year = now.getFullYear();
       const month = now.getMonth() + 1;
@@ -326,11 +328,39 @@
       document.getElementById("tahunAjaran").value = tahunAjaran;
     }
 
+    /**
+     * Hitung Alokasi Rancangan Otomatis: 1 JP = 35 menit
+     * Format resmi: "[Total JP] JP (35 menit × [Total JP])"
+     */
+    function updateAlokasiRancangan() {
+      const jml = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
+      document.getElementById("alokasiRancangan").value = `${jml} JP (35 menit × ${jml})`;
+    }
+
+    /**
+     * Deteksi elemen yang relevan untuk Matematika/mapel lain di sisi frontend
+     */
+    function detectElemenFrontend(mapel, materiText) {
+      const m = String(mapel || "").toLowerCase();
+      const t = String(materiText || "").toLowerCase();
+      if (m.includes("matematika")) {
+        if (/pecahan|bilangan|penjumlahan|pengurangan|perkalian|pembagian|desimal|cacah|bulat|rasio|faktor|kelipatan/.test(t)) return "Bilangan";
+        if (/aljabar|pola|variabel|kalimat matematika|persamaan|nilai yang belum/.test(t)) return "Aljabar";
+        if (/ukur|panjang|berat|volume|luas|keliling|waktu|satuan|sudut|massa/.test(t)) return "Pengukuran";
+        if (/bangun datar|bangun ruang|geometri|segitiga|persegi|lingkaran|kubus|balok|simetri/.test(t)) return "Geometri";
+        if (/data|diagram|tabel|grafik|piktogram|rata-rata|peluang|statistik|pengolahan data/.test(t)) return "Analisis Data";
+        return "Bilangan";
+      }
+      return `Elemen terkait ${mapel}`;
+    }
+
     function bindEvents() {
       const faseEl = document.getElementById("fase");
       const kelasEl = document.getElementById("kelas");
       const mapelEl = document.getElementById("mapel");
+      const babEl = document.getElementById("bab");
       const semEl = document.getElementById("semester");
+      const jmlEl = document.getElementById("jumlahPertemuan");
 
       faseEl.addEventListener("change", () => {
         const list = KELAS_BY_FASE[faseEl.value] || [];
@@ -340,54 +370,83 @@
       });
 
       [mapelEl, kelasEl, semEl].forEach(el => {
-        el.addEventListener("change", updateAutoFields);
+        el.addEventListener("change", () => updateAutoFields(false));
       });
 
-      document.getElementById("btnDeteksiUlang").addEventListener("click", updateAutoFields);
+      babEl.addEventListener("change", () => {
+        applySelectedBabFromCache();
+        updateAutoFields(true);
+      });
+
+      jmlEl.addEventListener("change", updateAlokasiRancangan);
+
+      document.getElementById("btnDeteksiUlang").addEventListener("click", () => updateAutoFields(false));
       document.getElementById("rpmForm").addEventListener("submit", handleGenerateRpm);
       document.getElementById("btnDownloadDocx").addEventListener("click", exportToDocx);
     }
 
-    // Deteksi otomatis ATP & Modul Ajar berdasarkan Mapel, Fase, Kelas, Semester
-    async function updateAutoFields() {
+    function applySelectedBabFromCache() {
+      const babVal = document.getElementById("bab").value;
+      const mapel = document.getElementById("mapel").value;
+      const kelas = document.getElementById("kelas").value;
+      if (!babVal) return;
+
+      const found = cachedBabList.find(item => item.bab === babVal);
+      if (found) {
+        document.getElementById("kompetensiSiswa").value = found.tujuanPembelajaran || babVal;
+        const prefix = KODE_MAPEL[mapel] || "TP";
+        const elemen = detectElemenFrontend(mapel, `${babVal} ${found.tujuanPembelajaran}`);
+        document.getElementById("kodeTpElemen").value = `${prefix}-${kelas || "SD"}-01 / Elemen: ${elemen}`;
+      }
+    }
+
+    async function updateAutoFields(isBabChangeOnly = false) {
       const mapel = document.getElementById("mapel").value;
       const fase = document.getElementById("fase").value;
       const kelas = document.getElementById("kelas").value;
       const semester = document.getElementById("semester").value;
+      const selectedBab = document.getElementById("bab").value;
 
       const atpText = document.getElementById("atpStatusText");
       const modulText = document.getElementById("modulStatusText");
       const atpBox = document.getElementById("atpStatusBox");
       const modulBox = document.getElementById("modulStatusBox");
 
-      if (!mapel || !fase || !kelas || !semester) {
-        atpText.textContent = "Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi ATP.";
+      updateAlokasiRancangan();
+
+      if (!mapel) {
+        atpText.textContent = "Pilih Mata Pelajaran untuk memuat daftar BAB dari CP-ATP.";
         modulText.textContent = "Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi Modul Ajar.";
         return;
       }
 
-      // Set default otomatis sementara menunggu response backend
-      const prefix = KODE_MAPEL[mapel] || "TP";
-      const jml = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 4;
-      document.getElementById("kodeTpElemen").value = `${prefix}-${kelas}-01 / Elemen terkait ${mapel}`;
-      document.getElementById("alokasiRancangan").value = `${jml * 3} JP sesuai rancangan Prota/Promes; penjadwalan mengikuti Promes final`;
-
-      // Cek cache localStorage dari halaman cp-atp.html (fallback cepat)
-      const cachedKompetensi = localStorage.getItem(`cp_atp_kompetensi_${mapel}_${kelas}_${semester}`) || "";
-      if (cachedKompetensi) {
-        document.getElementById("kompetensiSiswa").value = cachedKompetensi;
-      }
-
       if (API_URL) {
         try {
-          const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}`;
+          const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}&bab=${encodeURIComponent(selectedBab)}`;
           const res = await fetch(url);
           const data = await res.json();
+
+          // Isi dropdown BAB hanya jika bukan event ganti BAB saja
+          if (!isBabChangeOnly && Array.isArray(data.babList)) {
+            cachedBabList = data.babList;
+            const babSelect = document.getElementById("bab");
+            const prevVal = babSelect.value;
+            if (cachedBabList.length > 0) {
+              babSelect.innerHTML = `<option value="">-- Pilih BAB --</option>` +
+                cachedBabList.map(item => `<option value="${item.bab.replace(/"/g, '&quot;')}">${item.bab}</option>`).join("");
+              if (prevVal && cachedBabList.some(item => item.bab === prevVal)) {
+                babSelect.value = prevVal;
+              } else {
+                babSelect.selectedIndex = 1;
+              }
+            } else {
+              babSelect.innerHTML = `<option value="">-- Belum ada BAB di CP-ATP --</option>`;
+            }
+          }
 
           if (data.atpFound) {
             setStatusBox(atpBox, atpText, true, `ATP terdeteksi: ${data.atpLabel || "Tersedia di Rekap CP-ATP"}`);
             if (data.kodeTpElemen) document.getElementById("kodeTpElemen").value = data.kodeTpElemen;
-            if (data.alokasi) document.getElementById("alokasiRancangan").value = data.alokasi;
             if (data.kompetensiSiswa) document.getElementById("kompetensiSiswa").value = data.kompetensiSiswa;
           } else {
             setStatusBox(atpBox, atpText, false, "ATP belum ditemukan untuk kombinasi ini. Silakan buat dulu di CP-ATP.");
@@ -413,11 +472,11 @@
         : "p-3 rounded-xl border border-amber-200 bg-amber-50 flex items-start gap-2.5 text-xs text-amber-900";
     }
 
-    // =========================================================================
-    // PENYUSUNAN RPM (AI BACKEND / STRUKTUR TEMPLATE)
-    // =========================================================================
     async function handleGenerateRpm(e) {
       e.preventDefault();
+
+      const jmlPertemuan = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
+      const alokasiResmi = `${jmlPertemuan} JP (35 menit × ${jmlPertemuan})`;
 
       const payload = {
         namaGuru: document.getElementById("namaGuru").value,
@@ -427,13 +486,14 @@
         namaKepsek: document.getElementById("namaKepsek").value.trim(),
         nipKepsek: document.getElementById("nipKepsek").value.trim(),
         mapel: document.getElementById("mapel").value,
+        bab: document.getElementById("bab").value,
         fase: document.getElementById("fase").value,
         kelas: document.getElementById("kelas").value,
         semester: document.getElementById("semester").value,
         kodeTpElemen: document.getElementById("kodeTpElemen").value,
-        alokasiRancangan: document.getElementById("alokasiRancangan").value,
+        alokasiRancangan: alokasiResmi,
         kompetensiSiswa: document.getElementById("kompetensiSiswa").value,
-        jumlahPertemuan: parseInt(document.getElementById("jumlahPertemuan").value, 10),
+        jumlahPertemuan: jmlPertemuan,
         spesifikMateri: document.getElementById("spesifikMateri").value.trim(),
         sertakanGambar: document.getElementById("sertakanGambar").checked
       };
@@ -455,7 +515,7 @@
             currentRpmData = buildStructuredRpmFallback(payload);
           }
         } else {
-          await new Promise(r => setTimeout(r, 800));
+          await new Promise(r => setTimeout(r, 600));
           currentRpmData = buildStructuredRpmFallback(payload);
         }
 
@@ -473,6 +533,7 @@
 
     function buildStructuredRpmFallback(p) {
       const konteks = p.spesifikMateri || `lingkungan kelas dan sekitar ${p.namaSekolah}`;
+      const elemenBenar = detectElemenFrontend(p.mapel, `${p.bab} ${p.kompetensiSiswa}`);
       const fokusTahap = [
         "Memahami, Joyful dan Bermakna",
         "Mengaplikasi, Joyful dan Bermakna",
@@ -486,12 +547,12 @@
       for (let i = 1; i <= p.jumlahPertemuan; i++) {
         const tahap = fokusTahap[(i - 1) % fokusTahap.length];
         pertemuan.push({
-          label: `Pertemuan ${i}\n(alokasi mengikuti Promes)`,
-          kegiatanAwal: `Kegiatan Awal (10 menit) — Mindful\n1. Guru menyapa dan memeriksa kesiapan murid.\n2. Guru mengaitkan pengalaman murid terkait ${konteks} dengan tujuan serta pertanyaan pemantik.\n3. Guru menyampaikan kriteria keberhasilan.`,
-          kegiatanInti: `Kegiatan Inti (50 menit) — ${tahap}\n1. Eksplorasi/Orientasi (10 menit): murid mengamati contoh nyata atau objek terkait ${konteks}.\n2. Pemodelan/Praktik (20 menit): murid mendiskusikan dan menyelesaikan tugas bertingkat pada LKPD untuk mencapai kompetensi: ${p.kompetensiSiswa}.\n3. Uji Gagasan/Presentasi (15 menit): kelompok mempresentasikan hasil dan alasan.\n4. Penguatan (5 menit): guru meluruskan miskonsepsi dan memberi penguatan.`,
-          kegiatanPenutup: `Kegiatan Penutup (10 menit) — Refleksi\n1. Murid menyebutkan satu hal yang dipahami dan satu hal yang perlu diperbaiki.\n2. Guru memberikan umpan balik serta tindak lanjut.`,
+          label: `Pertemuan ${i}\n1 JP (35 menit × 1)`,
+          kegiatanAwal: `Kegiatan Awal (5 menit) — Mindful\n1. Guru menyapa dan memeriksa kesiapan murid.\n2. Guru mengaitkan pengalaman murid terkait ${konteks} dengan BAB ${p.bab}.`,
+          kegiatanInti: `Kegiatan Inti (25 menit) — ${tahap}\n1. Eksplorasi (5 menit): murid mengamati contoh nyata terkait ${konteks}.\n2. Praktik (10 menit): murid mengerjakan LKPD untuk mencapai tujuan pembelajaran pada BAB ${p.bab}.\n3. Presentasi (7 menit): kelompok mempresentasikan hasil.\n4. Penguatan (3 menit): guru memberi penguatan.`,
+          kegiatanPenutup: `Kegiatan Penutup (5 menit) — Refleksi\n1. Murid menyebutkan satu hal yang dipahami hari ini.\n2. Guru memberikan umpan balik serta tindak lanjut.`,
           gambarCaption: p.sertakanGambar
-            ? `Ilustrasi visual pembelajaran Pertemuan ${i}: ${konteks} (${p.mapel} Kelas ${p.kelas})`
+            ? `Ilustrasi visual pembelajaran Pertemuan ${i}: ${konteks} (${p.mapel} - ${p.bab})`
             : null,
           gambarDataUrl: p.sertakanGambar ? createPlaceholderIllustration(`Pertemuan ${i}: ${p.mapel}`, konteks) : null
         });
@@ -501,13 +562,13 @@
         ...p,
         identifikasi: {
           pesertaDidik: "Asesmen awal untuk memetakan pengetahuan prasyarat, minat, dan kebutuhan dukungan; hasil digunakan untuk diferensiasi.",
-          materiInti: `${p.mapel} — ${konteks}`,
+          materiInti: `${p.mapel} — ${p.bab} (${konteks})`,
           dimensiProfil: "Penalaran kritis, kemandirian, komunikasi, kolaborasi"
         },
         desain: {
-          acuanCp: `Elemen terkait ${p.mapel} Fase ${p.fase}; rumusan CP lengkap mengacu pada dokumen CP resmi dan ATP sekolah.`,
-          tujuanPembelajaran: p.kompetensiSiswa,
-          penyesuaianAtp: `${p.kompetensiSiswa} melalui benda konkret, model gambar, dan masalah sehari-hari (${konteks}).`,
+          acuanCp: `Elemen: ${elemenBenar} (${p.mapel} Fase ${p.fase}); mengacu pada CP resmi dan ATP sekolah untuk ${p.bab}.`,
+          tujuanPembelajaran: p.kompetensiSiswa || `Peserta didik mampu memahami dan menerapkan konsep pada ${p.bab}.`,
+          penyesuaianAtp: `${p.kompetensiSiswa || p.bab} melalui benda konkret, model gambar, dan masalah sehari-hari (${konteks}).`,
           lintasDisiplin: "Bahasa Indonesia (menjelaskan strategi dan alasan); IPAS (data dan konteks pengukuran) sesuai relevansi.",
           praktikPedagogis: "Eksplorasi konkret–gambar–simbol, diskusi dan pemecahan masalah",
           kemitraanLingkungan: `Kelas dan lingkungan ${p.namaSekolah} / ${konteks}`,
@@ -517,7 +578,7 @@
         asesmen: {
           awal: "Pertanyaan pemantik dan cek kemampuan prasyarat yang relevan dengan tujuan.",
           formatif: "Observasi proses, hasil LKPD, umpan balik, dan tiket keluar.",
-          akhir: `Tugas/produk/unjuk kerja individual yang mengukur tujuan: ${p.kompetensiSiswa}`,
+          akhir: `Tugas/produk/unjuk kerja individual yang mengukur tujuan: ${p.kompetensiSiswa || p.bab}`,
           kktp: "Belum berkembang; Mulai berkembang; Berkembang sesuai harapan; Berkembang sangat baik. Kriteria spesifik: ketepatan, alasan, dan penerapan.",
           tindakLanjut: "Pendampingan terarah bagi murid yang membutuhkan; pengayaan kontekstual bagi yang sudah menguasai."
         }
@@ -564,9 +625,6 @@
       ctx.fillText(line, x, y);
     }
 
-    // =========================================================================
-    // RENDER PRATINJAU HTML
-    // =========================================================================
     function renderPreview(d) {
       const container = document.getElementById("previewContent");
       const esc = s => String(s || "").replace(/\n/g, "<br/>");
@@ -583,7 +641,7 @@
                 <img src="${pt.gambarDataUrl}" alt="${pt.gambarCaption || 'Ilustrasi'}" style="max-width:100%; height:auto; display:block; margin:0 auto;" />
                 <div style="font-size:11px; color:#475569; text-align:center; margin-top:4px;"><em>${pt.gambarCaption}</em></div>
               </div>
-            ` : ""}
+            ` : (pt.gambarCaption ? `<div style="margin-top:6px; font-size:12px; color:#475569;"><em>Saran ilustrasi: ${pt.gambarCaption}</em></div>` : "")}
           </td>
         </tr>
       `).join("");
@@ -592,7 +650,7 @@
         <div style="text-align:center; margin-bottom:14px;">
           <h3 style="margin:0; font-size:18px; font-weight:800;">RENCANA PEMBELAJARAN MENDALAM (RPM)</h3>
           <p style="margin:4px 0 0; font-size:13px; font-weight:700; color:#334155;">
-            ${d.mapel.toUpperCase()} • KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}
+            ${d.mapel.toUpperCase()} • ${d.bab ? d.bab.toUpperCase() + " • " : ""}KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}
           </p>
         </div>
 
@@ -659,9 +717,6 @@
       `;
     }
 
-    // =========================================================================
-    // EKSPOR LANGSUNG KE .DOCX (SESUAI FORMAT TEMPLATE)
-    // =========================================================================
     async function exportToDocx() {
       if (!currentRpmData) return;
       const d = currentRpmData;
@@ -705,6 +760,10 @@
             alignment: AlignmentType.CENTER,
             children: [new TextRun({ text: pt.gambarCaption || "", italics: true, size: 18 })]
           }));
+        } else if (pt.gambarCaption) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: `Saran ilustrasi: ${pt.gambarCaption}`, italics: true, size: 18 })]
+          }));
         }
 
         pertemuanRows.push(new TableRow({
@@ -722,7 +781,7 @@
             new Paragraph({
               alignment: AlignmentType.CENTER,
               spacing: { after: 200 },
-              children: [new TextRun({ text: `${d.mapel.toUpperCase()} • KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}`, bold: true, size: 22 })]
+              children: [new TextRun({ text: `${d.mapel.toUpperCase()} • ${d.bab ? d.bab.toUpperCase() + " • " : ""}KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}`, bold: true, size: 22 })]
             }),
 
             makeTable([

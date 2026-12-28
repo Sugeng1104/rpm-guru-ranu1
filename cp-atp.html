@@ -35,6 +35,72 @@
       transform: translateY(-2px);
       box-shadow: 0 6px 0 #064e3b, 0 12px 22px rgba(9, 107, 88, 0.28);
     }
+    .btn-back-guru:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #064e3b, 0 4px 10px rgba(9, 107, 88, 0.2);
+    }
+
+    /* ===== EFEK TIMBUL, KLIK, DAN PROSES UNTUK TOMBOL SIMPAN & CETAK ===== */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d-save {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1px solid #34d399;
+      box-shadow: 0 4px 0 #047857, 0 6px 14px rgba(5, 150, 105, 0.22);
+    }
+    .btn-3d-save:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 #047857, 0 12px 22px rgba(5, 150, 105, 0.34);
+      filter: brightness(1.04);
+    }
+    .btn-3d-save:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #047857, 0 3px 8px rgba(5, 150, 105, 0.2);
+    }
+    .btn-3d-print {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      color: #ffffff;
+      border: 1px solid #475569;
+      box-shadow: 0 4px 0 #0f172a, 0 6px 14px rgba(15, 23, 42, 0.22);
+    }
+    .btn-3d-print:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 #0f172a, 0 12px 22px rgba(15, 23, 42, 0.34);
+      filter: brightness(1.08);
+    }
+    .btn-3d-print:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0f172a, 0 3px 8px rgba(15, 23, 42, 0.2);
+    }
+    .btn-3d:disabled,
+    .btn-3d.is-processing {
+      opacity: 0.85;
+      cursor: wait;
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2.2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: btnSpin 0.65s linear infinite;
+      display: inline-block;
+    }
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+
     .card-panel {
       background: #ffffff;
       border: 1px solid #d7e8e3;
@@ -285,20 +351,25 @@
             </div>
           </div>
 
-          <!-- BAB FOKUS & RINGKASAN MODUL AJAR -->
+          <!-- BAB FOKUS & RINGKASAN MODUL AJAR (AUTO-SYNC) -->
           <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold mb-1 text-[#143b53]">Bab / Topik Fokus yang Akan Dibuat ATP</label>
-              <input id="atpBabFokus" type="text" placeholder="Contoh: Bab 4 Pengukuran Luas dan Volume, Bab 5 Bangun Datar, Bab 6 Piktogram dan Diagram Batang" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-xs font-medium bg-blue-50/40" />
+              <input id="atpBabFokus" type="text" oninput="handleBabOrRingkasanChange()" placeholder="Contoh: Bab 4 Pengukuran Luas dan Volume, Bab 5 Bangun Datar, Bab 6 Piktogram dan Diagram Batang" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-xs font-medium bg-blue-50/40" />
             </div>
             <div>
-              <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar (otomatis terisi jika modul terdeteksi)</label>
-              <input id="atpModulRingkasan" type="text" placeholder="Contoh: Pengukuran luas dan volume, bangun datar, piktogram dan diagram batang..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+              <label class="block text-xs font-bold mb-1">Ringkasan / Fokus Materi Modul Ajar (otomatis terisi dari Modul & Bab)</label>
+              <input id="atpModulRingkasan" type="text" oninput="handleRingkasanManualEdit()" placeholder="Otomatis terisi berdasarkan Modul Ajar & Bab Fokus..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
             </div>
           </div>
 
           <div class="md:col-span-3">
-            <label class="block text-xs font-bold mb-1">Dasar Capaian Pembelajaran (CP) — Otomatis dari Sheet / Edit Sesuai Unggahan</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-bold">Dasar Capaian Pembelajaran (CP) — Otomatis dari Sheet / Edit Sesuai Unggahan</label>
+              <button type="button" onclick="resetCPToOriginal()" id="btnResetCp" class="hidden text-[11px] font-bold text-blue-700 hover:underline">
+                ↺ Tampilkan Semua CP Utuh
+              </button>
+            </div>
             <textarea id="atpCpText" rows="5" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs leading-relaxed bg-slate-50" placeholder="CP akan terisi otomatis saat memilih Mata Pelajaran & Fase..."></textarea>
             <p id="atpCpSourceInfo" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
           </div>
@@ -322,12 +393,14 @@
             <h4 class="text-base font-extrabold text-[#096b58]">Hasil Alur Tujuan Pembelajaran Transisi</h4>
             <span id="atpModeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="saveATPToDrive()" id="btnSaveAtp" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
-              💾 Simpan ke Drive & Rekap CP-ATP
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="saveATPToDrive()" id="btnSaveAtp" class="btn-3d btn-3d-save text-xs font-bold px-4 py-2.5 rounded-xl">
+              <span id="btnSaveAtpIcon">💾</span>
+              <span id="btnSaveAtpText">Simpan ke Drive & Rekap CP-ATP</span>
             </button>
-            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">
-              🖨️ Cetak / Simpan PDF (Landscape)
+            <button type="button" onclick="printATP()" id="btnPrintAtp" class="btn-3d btn-3d-print text-xs font-bold px-4 py-2.5 rounded-xl">
+              <span id="btnPrintAtpIcon">🖨️</span>
+              <span id="btnPrintAtpText">Cetak / Simpan PDF (Landscape)</span>
             </button>
           </div>
         </div>
@@ -449,6 +522,9 @@
     let modulAjarDatabase = [];
     let detectedModul = null;
     let lastGeneratedATP = null;
+    let originalCpText = "";
+    let originalCpMeta = "";
+    let userEditedRingkasanManually = false;
 
     function getJpInfo(mapel, kelas) {
       const kData = JP_MATRIX[kelas] || JP_MATRIX["Kelas 4"];
@@ -474,628 +550,23 @@
       if (kelas === "Kelas 1" || kelas === "Kelas 2") faseSel.value = "A";
       else if (kelas === "Kelas 3" || kelas === "Kelas 4") faseSel.value = "B";
       else faseSel.value = "C";
+      userEditedRingkasanManually = false;
       updateAlokasiWaktuUI();
       syncSelectedCP();
       detectMatchingModulAjar();
     }
 
     function handleMapelOrKelasChange() {
+      userEditedRingkasanManually = false;
       updateAlokasiWaktuUI();
       syncSelectedCP();
       detectMatchingModulAjar();
-    }
-
-    function detectMatchingModulAjar() {
-      const mapel = document.getElementById("atpMapel").value.toLowerCase().trim();
-      const kelas = document.getElementById("atpKelas").value.toLowerCase().trim();
-      const semester = document.getElementById("atpSemester").value.toLowerCase().trim();
-      const banner = document.getElementById("modulDetectBanner");
-      const ringkasanInput = document.getElementById("atpModulRingkasan");
-
-      detectedModul = modulAjarDatabase.find(m =>
-        String(m.mapel || "").toLowerCase().trim() === mapel &&
-        String(m.kelas || "").toLowerCase().trim() === kelas &&
-        (!m.semester || String(m.semester).toLowerCase().trim() === semester)
-      ) || null;
-
-      banner.classList.remove("hidden");
-      if (detectedModul) {
-        banner.className = "mb-4 p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2";
-        banner.innerHTML = `
-          <div>
-            <strong>✓ Modul Ajar Terdeteksi:</strong> ${detectedModul.fileName}
-            ${detectedModul.ringkasan ? `<br><span class="text-[11px] text-emerald-800">Ringkasan tersimpan: ${detectedModul.ringkasan}</span>` : ""}
-          </div>
-          ${detectedModul.fileUrl ? `<a href="${detectedModul.fileUrl}" target="_blank" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold underline">Buka Modul Drive</a>` : ""}
-        `;
-        if (detectedModul.ringkasan && !ringkasanInput.value.trim()) {
-          ringkasanInput.value = detectedModul.ringkasan;
-        }
-      } else {
-        banner.className = "mb-4 p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs";
-        banner.innerHTML = `<strong>⚠️ Modul Ajar Belum Tersedia</strong> untuk pilihan ini di sheet <code>modul-ajar</code>. Anda dapat mengunggahnya di kanan kolom Elemen Utama CP, atau lanjut membuat ATP tanpa modul ajar.`;
-      }
-    }
-
-    function initUserSession() {
-      const raw = sessionStorage.getItem("SIRANUK_SESSION");
-      if (raw) {
-        try {
-          const u = JSON.parse(raw);
-          const nama = u.nama || u.Nama_Lengkap || "Sugeng Hidayat, S.Pd., M.Pd.";
-          document.getElementById("displayNamaGuru").textContent = nama;
-          document.getElementById("inputNamaGuru").value = nama;
-          document.getElementById("inputNipGuru").value = u.nip || u.NIP || u.userId || "";
-        } catch (e) {}
-      } else {
-        document.getElementById("inputNamaGuru").value = "Sugeng Hidayat, S.Pd., M.Pd.";
-      }
-      document.getElementById("inputNamaGuru").addEventListener("input", (e) => {
-        document.getElementById("displayNamaGuru").textContent = e.target.value || "Guru SIRANUK";
-      });
-    }
-
-    function switchTab(id) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById(id).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-[#143b53] border border-[#cde0db] hover:bg-emerald-50";
-      });
-      const active = document.getElementById("btn-" + id);
-      if (active) active.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#096b58] text-white shadow";
-      if (id === "tab-atp") detectMatchingModulAjar();
-    }
-
-    function populateSubjectDropdowns() {
-      const upSel = document.getElementById("upMapel");
-      const atpSel = document.getElementById("atpMapel");
-      upSel.innerHTML = "";
-      atpSel.innerHTML = "";
-      DEFAULT_SD_SUBJECTS.forEach(s => {
-        upSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
-        atpSel.innerHTML += `<option value="${s.mapel}">${s.mapel}</option>`;
-      });
-      atpSel.value = "IPAS";
-    }
-
-    function renderMapelStatusGrid(liveData) {
-      const grid = document.getElementById("mapelStatusGrid");
-      grid.innerHTML = "";
-      DEFAULT_SD_SUBJECTS.forEach(sub => {
-        const matched = (liveData || []).filter(d => d.mataPelajaran.toLowerCase() === sub.mapel.toLowerCase());
-        const fases = matched.length ? [...new Set(matched.map(m => m.fase))] : sub.fase;
-        grid.innerHTML += `
-          <div class="p-4 rounded-2xl border border-[#d7e8e3] bg-slate-50/60 flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h4 class="text-sm font-extrabold text-[#143b53]">${sub.mapel}</h4>
-                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓ CP Tersedia</span>
-              </div>
-              <p class="text-[11px] text-[#526c78] mt-1">Sumber: <strong>${sub.sumber}</strong></p>
-              <p class="text-[11px] text-[#526c78]">Fase: ${fases.join(", ")}</p>
-            </div>
-            <button onclick="selectSubjectForATP('${sub.mapel}', '${fases[0] || "B"}')" class="mt-2 w-full text-xs font-bold py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
-              Gunakan untuk ATP →
-            </button>
-          </div>
-        `;
-      });
-    }
-
-    function selectSubjectForATP(mapel, fase) {
-      document.getElementById("atpMapel").value = mapel;
-      document.getElementById("atpFase").value = fase;
-      const kelasSel = document.getElementById("atpKelas");
-      if (fase === "A") kelasSel.value = "Kelas 1";
-      else if (fase === "B") kelasSel.value = "Kelas 4";
-      else kelasSel.value = "Kelas 5";
-      updateAlokasiWaktuUI();
-      syncSelectedCP();
-      switchTab("tab-atp");
-    }
-
-    function syncSelectedCP() {
-      const mapel = document.getElementById("atpMapel").value;
-      const fase = document.getElementById("atpFase").value;
-      const found = cpDatabase.find(d => d.mataPelajaran.toLowerCase() === mapel.toLowerCase() && d.fase === fase);
-      const textarea = document.getElementById("atpCpText");
-      const elemenInput = document.getElementById("atpElemen");
-      const info = document.getElementById("atpCpSourceInfo");
-      if (found) {
-        textarea.value = found.capaianPembelajaran;
-        elemenInput.value = found.elemen || `Pemahaman ${mapel}`;
-        info.textContent = `✓ CP dimuat dari ${found.sheet} (${found.idReferensi}) — ${found.sumberPdf} hal. ${found.halaman}`;
-      } else {
-        textarea.value = "";
-        elemenInput.value = `Pemahaman ${mapel}`;
-        info.textContent = `CP untuk ${mapel} Fase ${fase} belum ter-sinkron dari Web App. Silakan unggah CP atau tempel teks CP di atas.`;
-      }
-    }
-
-    async function loadDataFromServer() {
-      try {
-        const res = await fetch(GAS_CP_ATP_URL + "?action=init");
-        const json = await res.json();
-        if (json.status === "success") {
-          cpDatabase = json.cpList || [];
-          modulAjarDatabase = json.modulAjar || [];
-          renderMapelStatusGrid(cpDatabase);
-          renderRekapTable(json.rekap || []);
-          renderModulTable(modulAjarDatabase);
-          syncSelectedCP();
-          detectMatchingModulAjar();
-        }
-      } catch (e) {
-        renderMapelStatusGrid([]);
-      }
-    }
-
-    function renderRekapTable(rows) {
-      const body = document.getElementById("rekapTableBody");
-      if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data tersimpan.</td></tr>`;
-        return;
-      }
-      body.innerHTML = rows.slice(0, 30).map(r => `
-        <tr class="border-b border-slate-100 hover:bg-emerald-50/40">
-          <td class="p-3">${String(r.tanggal).slice(0, 10)}</td>
-          <td class="p-3 font-semibold">${r.namaGuru}</td>
-          <td class="p-3">${r.mapel} (${r.kelas})</td>
-          <td class="p-3">${r.materi}</td>
-          <td class="p-3 font-bold">${r.totalJp ? r.totalJp + ' JP' : '-'}</td>
-          <td class="p-3 space-x-2">
-            ${r.pdfLink ? `<a href="${r.pdfLink}" target="_blank" class="text-emerald-700 font-bold underline">Berkas</a>` : ""}
-            ${r.folderUrl ? `<a href="${r.folderUrl}" target="_blank" class="text-blue-700 font-bold underline">Folder</a>` : ""}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderModulTable(rows) {
-      const body = document.getElementById("modulTableBody");
-      if (!body) return;
-      if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada modul ajar diunggah.</td></tr>`;
-        return;
-      }
-      body.innerHTML = rows.slice(0, 30).map(r => `
-        <tr class="border-b border-slate-100 hover:bg-blue-50/40">
-          <td class="p-3">${String(r.tanggal).slice(0, 10)}</td>
-          <td class="p-3 font-semibold">${r.namaGuru}</td>
-          <td class="p-3">${r.mapel} (${r.kelas})</td>
-          <td class="p-3">${r.fileName}</td>
-          <td class="p-3 space-x-2">
-            ${r.fileUrl ? `<a href="${r.fileUrl}" target="_blank" class="text-emerald-700 font-bold underline">Modul</a>` : ""}
-            ${r.folderUrl ? `<a href="${r.folderUrl}" target="_blank" class="text-blue-700 font-bold underline">Folder</a>` : ""}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    async function handleUploadCP(e) {
-      e.preventDefault();
-      const file = document.getElementById("upFile").files[0];
-      if (!file) return;
-      const btn = document.getElementById("btnUploadCP");
-      const statusEl = document.getElementById("uploadStatus");
-      btn.disabled = true;
-      statusEl.textContent = "Mengunggah ke Google Drive...";
-
-      const reader = new FileReader();
-      reader.onload = async function () {
-        const base64 = reader.result.split(",")[1];
-        try {
-          const res = await fetch(GAS_CP_ATP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "upload_cp",
-              namaGuru: document.getElementById("inputNamaGuru").value.trim(),
-              nip: document.getElementById("inputNipGuru").value.trim(),
-              sekolah: document.getElementById("inputSekolah").value.trim(),
-              mataPelajaran: document.getElementById("upMapel").value,
-              fase: document.getElementById("upFase").value,
-              kelas: document.getElementById("upKelas").value,
-              materi: document.getElementById("upMateri").value.trim(),
-              cpText: document.getElementById("upCpText").value.trim(),
-              fileName: file.name,
-              mimeType: file.type,
-              fileBase64: base64
-            })
-          });
-          const json = await res.json();
-          statusEl.textContent = json.status === "success" ? "✅ " + json.message : "❌ " + json.message;
-          if (json.status === "success") loadDataFromServer();
-        } catch (err) {
-          statusEl.textContent = "❌ Gagal mengunggah CP. Periksa koneksi & deployment.";
-        } finally {
-          btn.disabled = false;
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function handleUploadModulAjar() {
-      const file = document.getElementById("atpModulFile").files[0];
-      const statusEl = document.getElementById("modulUploadStatus");
-      const btn = document.getElementById("btnUploadModul");
-      if (!file) {
-        statusEl.textContent = "⚠️ Pilih file Modul Ajar terlebih dahulu.";
-        return;
-      }
-      btn.disabled = true;
-      statusEl.textContent = "Mengunggah Modul Ajar ke Google Drive & sheet 'modul-ajar'...";
-
-      const reader = new FileReader();
-      reader.onload = async function () {
-        const base64 = reader.result.split(",")[1];
-        try {
-          const res = await fetch(GAS_CP_ATP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "upload_modul_ajar",
-              namaGuru: document.getElementById("inputNamaGuru").value.trim(),
-              nip: document.getElementById("inputNipGuru").value.trim(),
-              sekolah: document.getElementById("inputSekolah").value.trim(),
-              mataPelajaran: document.getElementById("atpMapel").value,
-              fase: document.getElementById("atpFase").value,
-              kelas: document.getElementById("atpKelas").value,
-              semester: document.getElementById("atpSemester").value,
-              ringkasan: document.getElementById("atpModulRingkasan").value.trim(),
-              fileName: file.name,
-              mimeType: file.type,
-              fileBase64: base64
-            })
-          });
-          const json = await res.json();
-          if (json.status === "success") {
-            detectedModul = json;
-            statusEl.innerHTML = `✅ ${json.message} (<a href="${json.fileUrl}" target="_blank" class="underline">Lihat File</a>)`;
-            loadDataFromServer();
-          } else {
-            statusEl.textContent = "❌ " + json.message;
-          }
-        } catch (err) {
-          statusEl.textContent = "❌ Gagal mengunggah Modul Ajar.";
-        } finally {
-          btn.disabled = false;
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function checkAndGenerateATP() {
-      detectMatchingModulAjar();
-      const hasLocalFile = document.getElementById("atpModulFile").files.length > 0;
-      const hasRingkasan = document.getElementById("atpModulRingkasan").value.trim().length > 0;
-      if (!detectedModul && !hasLocalFile && !hasRingkasan) {
-        const mapel = document.getElementById("atpMapel").value;
-        const kelas = document.getElementById("atpKelas").value;
-        const semester = document.getElementById("atpSemester").value;
-        document.getElementById("modulWarningText").innerHTML =
-          `Belum ditemukan Modul Ajar untuk <strong>${mapel} ${kelas} (${semester})</strong> di sheet <code>modul-ajar</code> maupun Google Drive. Ingin mengunggah Modul Ajar dulu atau tetap lanjut membuat ATP?`;
-        document.getElementById("modulWarningModal").classList.remove("hidden");
-        return;
-      }
-      generateATP();
-    }
-
-    function closeModulModal() {
-      document.getElementById("modulWarningModal").classList.add("hidden");
-    }
-
-    function focusUploadModul() {
-      closeModulModal();
-      const input = document.getElementById("atpModulFile");
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-    }
-
-    function proceedWithoutModul() {
-      closeModulModal();
-      generateATP();
     }
 
     /**
-     * Ekstrak kata kunci bermakna dari input Bab / Topik Fokus
-     * agar fallback Rule-Based HANYA mengaktifkan materi yang sesuai.
+     * Ekstrak kata kunci bermakna dari Bab Fokus & Ringkasan Modul Ajar
      */
-    function extractFocusKeywords(babFokus) {
-      if (!babFokus) return [];
+    function extractFocusKeywords(text) {
+      if (!text) return [];
       const stopWords = new Set([
-        "bab", "dan", "yang", "di", "ke", "dari", "pada", "untuk", "dengan",
-        "dalam", "adalah", "atau", "serta", "tentang", "materi", "topik",
-        "semester", "kelas", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"
-      ]);
-      return babFokus
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
-        .split(/\s+/)
-        .filter(w => w.length >= 4 && !stopWords.has(w));
-    }
-
-    /**
-     * PARSER RULE-BASED OTOMATIS (Sudah Diperbaiki dengan Filter Kata Kunci Bab Fokus)
-     */
-    function buildRuleBasedATP(params) {
-      const { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, modulRingkasan, babFokus } = params;
-      const rawClauses = cpText
-        .split(/[;\n]+/)
-        .map(s => s.replace(/^[-•\d.)\s]+/, "").trim().replace(/\.$/, ""))
-        .filter(s => s.length > 8);
-
-      const clauses = rawClauses.length ? rawClauses : [
-        `Memahami konsep dasar ${mapel} sesuai Capaian Pembelajaran Fase ${fase}`,
-        `Menerapkan konsep ${mapel} dalam kehidupan sehari-hari`,
-        `Menyelesaikan permasalahan sederhana terkait ${mapel}`
-      ];
-
-      const keywords = extractFocusKeywords(babFokus);
-      const hasFocusFilter = keywords.length > 0;
-      const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
-      const fokusNote = babFokus ? ` sesuai fokus ${babFokus}` : "";
-
-      // Cek apakah ada klausa yang cocok dengan kata kunci Bab Fokus
-      const matchFlags = clauses.map(clause => {
-        if (!hasFocusFilter) return true;
-        const low = clause.toLowerCase();
-        return keywords.some(kw => low.includes(kw));
-      });
-      const anyMatch = matchFlags.some(Boolean);
-
-      const barisTp = [];
-      const activeItems = [];
-
-      clauses.forEach((clause, idx) => {
-        const reg = capitalize(clause);
-        let adj = reg;
-        let ras = `Digunakan secara utuh${fokusNote}`;
-
-        // Jika filter aktif dan ada yang cocok, nonaktifkan yang DI LUAR fokus bab
-        if (hasFocusFilter && anyMatch && !matchFlags[idx]) {
-          adj = "(Tidak digunakan)";
-          ras = `Materi tidak digunakan pada alur ini karena berada di luar cakupan ${babFokus} / dialokasikan ke semester lain agar beban belajar seimbang.`;
-        } else if (kompetensi === "25%") {
-          if (/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i.test(reg)) {
-            adj = reg.replace(/^menganalisis|^menyimpulkan|^mengevaluasi|^menghasilkan/i, "Mengidentifikasi");
-            ras = `Penyesuaian kedalaman kompetensi diturunkan menjadi level 'mengidentifikasi' (unistruktural) berdasarkan asesmen diagnostik 25%${fokusNote}.`;
-          } else if (/^mengklasifikasikan|^membedakan/i.test(reg)) {
-            adj = reg.replace(/^mengklasifikasikan|^membedakan/i, "Menyebutkan");
-            ras = `Penyesuaian kedalaman kompetensi diturunkan agar sesuai kesiapan belajar siswa (25%)${fokusNote}.`;
-          } else {
-            adj = `${reg} dengan pendampingan media konkret.`;
-            ras = `Digunakan secara bertahap dengan bimbingan intensif${fokusNote}.`;
-          }
-        } else if (kompetensi === "50%") {
-          if (/^menganalisis|^menyimpulkan|^mengevaluasi/i.test(reg)) {
-            adj = reg.replace(/^menganalisis|^menyimpulkan|^mengevaluasi/i, "Menjelaskan");
-            ras = `Penyesuaian kedalaman kompetensi diturunkan menjadi 'menjelaskan' (multistruktural) sesuai asesmen diagnostik 50%${fokusNote}.`;
-          } else if (/^mengklasifikasikan/i.test(reg)) {
-            adj = reg.replace(/^mengklasifikasikan/i, "Mengidentifikasi");
-            ras = `Materi direduksi dan dikontekstualisasikan pada lingkup ${lokasi}${fokusNote}.`;
-          } else {
-            ras = `Disesuaikan dengan konteks ${lokasi} melalui scaffolding terstruktur${fokusNote}.`;
-          }
-        } else {
-          adj = reg;
-          ras = `Digunakan secara utuh karena kompetensi siswa mencapai 75% (kategori mahir)${fokusNote}.`;
-        }
-
-        barisTp.push({ tp_reguler: reg, tp_penyesuaian: adj, rasional: ras });
-        if (adj !== "(Tidak digunakan)") activeItems.push(adj);
-      });
-
-      const count = activeItems.length || 1;
-      const baseJp = Math.floor(totalJp / count);
-      let rem = totalJp - baseJp * count;
-      const alurTp = activeItems.map((teks, i) => {
-        const jp = baseJp + (rem > 0 ? 1 : 0);
-        if (rem > 0) rem--;
-        return { no: i + 1, teks, jp };
-      });
-
-      const narasi = `Alur Tujuan Pembelajaran (ATP) Transisi ${mapel} ${kelas} (${semester}) ini disusun dengan total alokasi ${totalJp} JP (Intrakurikuler: ${jpInfo.intra} JP / ${jpInfo.menitIntra.toLocaleString('id-ID')} menit; Kokurikuler: ${jpInfo.koku} JP) berdasarkan Permendikdasmen Nomor 13 Tahun 2025${babFokus ? `, berfokus pada ${babFokus}` : ""}. Penyesuaian diselaraskan dengan wilayah ${lokasi}, asesmen diagnostik ${kompetensi}${modulRingkasan ? `, serta acuan Modul Ajar (${modulRingkasan})` : ""}.`;
-
-      return {
-        narasi,
-        elemen_utama: elemen,
-        baris_tp: barisTp,
-        alur_tp: alurTp,
-        elemen_proses: mapel === "IPAS" ? "Keterampilan Proses" : "",
-        deskripsi_proses: mapel === "IPAS"
-          ? "Mengamati; Mempertanyakan dan Memprediksi; Merencanakan dan Melakukan Penyelidikan; Memproses, Menganalisis Data dan Informasi; Mengevaluasi dan Refleksi; Mengomunikasikan Hasil."
-          : ""
-      };
-    }
-
-    function renderATPTable(data, params, modeLabel) {
-      const { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, cpText, modulFileName, babFokus } = params;
-      const rows = data.baris_tp || [];
-      const alur = data.alur_tp || [];
-      const rowSpan = Math.max(rows.length, 1);
-
-      const alurHtml = alur.map(a =>
-        `<div class="mb-2"><strong>${a.no}.</strong> ${a.teks} <span class="text-emerald-700 font-bold">(${a.jp} JP)</span></div>`
-      ).join("");
-
-      const tbodyRows = rows.map((r, idx) => {
-        const isUnused = String(r.tp_penyesuaian).toLowerCase().includes("tidak digunakan");
-        return `
-          <tr>
-            ${idx === 0 ? `<td rowspan="${rowSpan}" class="font-bold bg-slate-50">${data.elemen_utama || params.elemen}</td>` : ""}
-            ${idx === 0 ? `<td rowspan="${rowSpan}" class="whitespace-pre-line text-[10.5px]">${cpText}</td>` : ""}
-            <td>${r.tp_reguler}</td>
-            <td class="${isUnused ? 'text-rose-700 italic font-semibold' : ''}">${r.tp_penyesuaian}</td>
-            <td class="text-[10.5px]">${r.rasional}</td>
-            ${idx === 0 ? `<td rowspan="${rowSpan}">${alurHtml}</td>` : ""}
-          </tr>
-        `;
-      }).join("");
-
-      const prosesRow = data.elemen_proses ? `
-        <tr>
-          <td class="font-bold bg-slate-50">${data.elemen_proses}</td>
-          <td colspan="5" class="text-[10.5px] leading-relaxed">${data.deskripsi_proses}</td>
-        </tr>
-      ` : "";
-
-      const htmlOut = `
-        <div class="text-center border-b-2 border-[#143b53] pb-3 mb-4">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-[#096b58]">Fase ${fase}</p>
-          <h3 class="text-lg sm:text-xl font-extrabold text-[#143b53]">Alur Tujuan Pembelajaran Transisi</h3>
-          <p class="text-xs font-semibold text-slate-700 mt-1">
-            Mata Pelajaran: <strong>${mapel}</strong> &nbsp;|&nbsp; Kelas/Semester: <strong>${kelas} / ${semester}</strong> &nbsp;|&nbsp; Jenjang: <strong>Sekolah Dasar</strong> &nbsp;|&nbsp; Total Alokasi: <strong>${totalJp} JP</strong>
-            ${babFokus ? `<br>Fokus Bab: <strong>${babFokus}</strong>` : ""}
-          </p>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 mb-4">
-          <h5 class="font-extrabold text-[#096b58] text-xs mb-1">Narasi CP–ATP</h5>
-          <p class="text-xs leading-relaxed">${data.narasi}</p>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-[11px] border-collapse atp-table">
-            <thead>
-              <tr>
-                <th style="width:11%;">Elemen</th>
-                <th style="width:19%;">Capaian Pembelajaran</th>
-                <th style="width:16%;">Tujuan Pembelajaran Reguler</th>
-                <th style="width:17%;">Tujuan Pembelajaran Penyesuaian</th>
-                <th style="width:17%;">Rasional</th>
-                <th style="width:20%;">Alur Tujuan Pembelajaran Penyesuaian (${kelas})</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${tbodyRows}
-              ${prosesRow}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      lastGeneratedATP = {
-        mataPelajaran: mapel,
-        fase,
-        kelas,
-        materi: `ATP Transisi 1 Semester (${semester}) — ${mapel}${babFokus ? ` [${babFokus}]` : ""}${modulFileName ? ` [Modul: ${modulFileName}]` : ""}`,
-        lingkungan: `Lokasi: ${lokasi} | Kompetensi Diagnostik: ${kompetensi}`,
-        capaianPembelajaran: cpText,
-        tujuanPembelajaran: `${rows.length} baris TP Reguler & Penyesuaian (${modeLabel}).`,
-        alurTujuan: data.narasi,
-        totalJp,
-        htmlDocument: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;font-size:11px;}th,td{border:1px solid #64748b;padding:8px;vertical-align:top;}th{background:#e2e8f0;}</style></head><body>${htmlOut}</body></html>`
-      };
-
-      document.getElementById("atpModeBadge").textContent = modeLabel;
-      document.getElementById("atpOutputContent").innerHTML = htmlOut;
-      document.getElementById("atpOutputCard").classList.remove("hidden");
-    }
-
-    async function generateATP() {
-      const btn = document.getElementById("btnGenerateAtp");
-      const engineStatus = document.getElementById("atpEngineStatus");
-      const mapel = document.getElementById("atpMapel").value;
-      const fase = document.getElementById("atpFase").value;
-      const kelas = document.getElementById("atpKelas").value;
-      const semester = document.getElementById("atpSemester").value;
-      const lokasi = document.getElementById("atpLokasi").value;
-      const kompetensi = document.getElementById("atpKompetensi").value;
-      const totalJp = parseInt(document.getElementById("atpTotalJp").value, 10) || 90;
-      const elemen = document.getElementById("atpElemen").value.trim() || `Pemahaman ${mapel}`;
-      const cpText = document.getElementById("atpCpText").value.trim() || `(Capaian Pembelajaran ${mapel} Fase ${fase})`;
-      const babFokus = document.getElementById("atpBabFokus").value.trim();
-      const modulRingkasan = document.getElementById("atpModulRingkasan").value.trim();
-      const modulFileName = detectedModul ? detectedModul.fileName : (document.getElementById("atpModulFile").files[0]?.name || "");
-      const modulFileUrl = detectedModul ? (detectedModul.fileUrl || "") : "";
-      const jpInfo = getJpInfo(mapel, kelas);
-
-      const params = { mapel, fase, kelas, semester, lokasi, kompetensi, totalJp, elemen, cpText, jpInfo, babFokus, modulRingkasan, modulFileName, modulFileUrl };
-
-      btn.disabled = true;
-      engineStatus.className = "text-xs font-bold text-emerald-700";
-      engineStatus.textContent = "⏳ Membaca Modul Ajar & menyusun ATP Transisi...";
-
-      let usedGemini = false;
-      let fallbackReason = "";
-      try {
-        const res = await fetch(GAS_CP_ATP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "generate_atp",
-            mataPelajaran: mapel,
-            fase,
-            kelas,
-            semester,
-            lokasi,
-            kompetensi,
-            totalJp,
-            intraJp: jpInfo.intra,
-            kokuJp: jpInfo.koku,
-            elemen,
-            cpText,
-            babFokus,
-            modulFileName,
-            modulFileUrl,
-            modulRingkasan
-          })
-        });
-        const json = await res.json();
-        if (json.status === "success" && json.data) {
-          renderATPTable(json.data, params, "✨ AI Gemini");
-          engineStatus.textContent = "✅ Berhasil disusun dengan Gemini API" + (modulFileName ? ` (acuan: ${modulFileName})` : ".");
-          usedGemini = true;
-        } else {
-          fallbackReason = json.message || "Respons Gemini beralih ke fallback.";
-        }
-      } catch (err) {
-        fallbackReason = err.message || "Koneksi ke Web App gagal.";
-      }
-
-      if (!usedGemini) {
-        const rbData = buildRuleBasedATP(params);
-        renderATPTable(rbData, params, "⚙️ Rule-Based Otomatis (Terfilter Bab Fokus)");
-        engineStatus.className = "text-xs font-bold text-amber-700";
-        engineStatus.textContent = `ℹ️ Mode Rule-Based aktif (${fallbackReason})`;
-      }
-
-      btn.disabled = false;
-    }
-
-    async function saveATPToDrive() {
-      if (!lastGeneratedATP) return;
-      const statusEl = document.getElementById("saveAtpStatus");
-      statusEl.textContent = "Menyimpan ke Google Drive & sheet Rekap CP-ATP...";
-      try {
-        const res = await fetch(GAS_CP_ATP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "save_atp",
-            namaGuru: document.getElementById("inputNamaGuru").value.trim(),
-            nip: document.getElementById("inputNipGuru").value.trim(),
-            sekolah: document.getElementById("inputSekolah").value.trim(),
-            ...lastGeneratedATP
-          })
-        });
-        const json = await res.json();
-        statusEl.textContent = json.status === "success" ? "✅ " + json.message : "❌ " + json.message;
-        if (json.status === "success") loadDataFromServer();
-      } catch (e) {
-        statusEl.textContent = "❌ Gagal menyimpan ATP. Periksa koneksi & deployment.";
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      initUserSession();
-      populateSubjectDropdowns();
-      updateAlokasiWaktuUI();
-      renderMapelStatusGrid([]);
-      loadDataFromServer();
-      lucide.createIcons();
-    });
-  </script>
-</body>
-</html>
+        "bab", "dan",

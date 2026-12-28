@@ -59,8 +59,8 @@
   <header class="bg-slate-900 text-white shadow-md no-print">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold shadow">
-          <i data-lucide="file-text" class="w-5 h-5"></i>
+        <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden shrink-0">
+          <img src="assets/logo-siranuk.png" alt="Logo SIRANUK" class="w-full h-full object-contain" />
         </div>
         <div>
           <h1 class="text-lg font-bold leading-tight">Generator RPM (Pembelajaran Mendalam)</h1>
@@ -82,7 +82,7 @@
       <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
           <i data-lucide="settings-2" class="w-5 h-5 text-amber-600"></i>
-          <h2 class="text-base font-bold text-slate-900">1. Identitas & Konfigurasi RPM</h2>
+          <h2 class="text-base font-bold text-slate-900">1. Identitas &amp; Konfigurasi RPM</h2>
         </div>
         <span id="ssoStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> SIRANUK SSO Aktif
@@ -278,8 +278,7 @@
     // =========================================================================
     // KONFIGURASI BACKEND & SSO
     // =========================================================================
-    // Ganti dengan URL Web App Google Apps Script Anda jika sudah terdeploy
-    const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec"; 
+    const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
 
     // Mapping Fase -> Kelas (Sinkron dengan cp-atp.html)
     const KELAS_BY_FASE = {
@@ -379,7 +378,6 @@
         document.getElementById("kompetensiSiswa").value = cachedKompetensi;
       }
 
-      // Jika URL API backend sudah diset, panggil Apps Script
       if (API_URL) {
         try {
           const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}`;
@@ -402,16 +400,8 @@
           }
         } catch (err) {
           console.warn("Gagal mengambil konteks dari server:", err);
-          setStatusBox(atpBox, atpText, false, "Koneksi server belum aktif (menggunakan data lokal).");
-          setStatusBox(modulBox, modulText, false, "Koneksi server belum aktif.");
-        }
-      } else {
-        // Mode demo / offline preview
-        setStatusBox(atpBox, atpText, true, `Siap digunakan (sinkronisasi ${mapel} Kelas ${kelas} Semester ${semester}).`);
-        setStatusBox(modulBox, modulText, false, "Menunggu koneksi API_URL Google Apps Script untuk membaca Drive.");
-        if (!document.getElementById("kompetensiSiswa").value) {
-          document.getElementById("kompetensiSiswa").value =
-            `Peserta didik mampu memahami dan menerapkan konsep utama ${mapel} Kelas ${kelas} Semester ${semester} berdasarkan ATP sekolah.`;
+          setStatusBox(atpBox, atpText, false, "Koneksi server belum merespons (menggunakan data lokal).");
+          setStatusBox(modulBox, modulText, false, "Koneksi server belum merespons.");
         }
       }
     }
@@ -465,7 +455,6 @@
             currentRpmData = buildStructuredRpmFallback(payload);
           }
         } else {
-          // Simulasi cepat agar struktur langsung dapat diuji & diekspor .docx
           await new Promise(r => setTimeout(r, 800));
           currentRpmData = buildStructuredRpmFallback(payload);
         }
@@ -535,7 +524,6 @@
       };
     }
 
-    // Membuat ilustrasi PNG sederhana (data URL) yang bisa langsung disematkan di preview & .docx
     function createPlaceholderIllustration(title, subtitle) {
       const canvas = document.createElement("canvas");
       canvas.width = 640;

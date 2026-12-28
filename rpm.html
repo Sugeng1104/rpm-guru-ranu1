@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator RPM (Rencana Pembelajaran Mendalam) — SIRANUK</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- docx.js & FileSaver.js untuk export langsung ke .docx -->
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <style>
@@ -25,6 +22,22 @@
     }
     .btn-interactive:active:not(:disabled) {
       transform: translateY(0px) scale(0.98);
+    }
+    /* Tombol hijau dengan efek timbul (3D) */
+    .btn-timbul-hijau {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #15803d, 0 6px 12px rgba(22, 163, 74, 0.35);
+      transition: all 0.1s ease;
+    }
+    .btn-timbul-hijau:hover {
+      background: linear-gradient(180deg, #27d166 0%, #159946 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.4);
+    }
+    .btn-timbul-hijau:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #15803d, 0 2px 4px rgba(22, 163, 74, 0.3);
     }
     .readonly-locked {
       background-color: #f1f5f9 !important;
@@ -47,6 +60,10 @@
       background-color: #e2e8f0;
       font-weight: 700;
     }
+    #kepsekCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff; }
@@ -55,7 +72,7 @@
 </head>
 <body class="text-slate-800 min-h-screen">
 
-  <!-- Header / Navbar -->
+  <!-- Header -->
   <header class="bg-slate-900 text-white shadow-md no-print">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -64,7 +81,7 @@
         </div>
         <div>
           <h1 class="text-lg font-bold leading-tight">Generator RPM (Pembelajaran Mendalam)</h1>
-          <p class="text-xs text-slate-300">Terintegrasi SIRANUK SSO • Sumber Data CP-ATP • Ekspor .DOCX</p>
+          <p class="text-xs text-slate-300">Terintegrasi SIRANUK SSO • Tanda Tangan Digital Guru &amp; Kepala Sekolah</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -103,7 +120,7 @@
           <div>
             <label for="nipGuru" class="block text-xs font-semibold text-slate-700 mb-1">NIP Guru <span class="text-amber-600">* (Input Manual)</span></label>
             <input type="text" id="nipGuru" placeholder="Contoh: 197704112014061001" required
-              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
           </div>
         </div>
 
@@ -125,7 +142,31 @@
           </div>
         </div>
 
-        <!-- Baris 3: Mapel, BAB (dari CP-ATP), Fase, Kelas, Semester -->
+        <!-- Unggah Tanda Tangan Guru (+ Simpan Khusus Sugeng Hidayat) -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <label for="ttdGuruInput" class="block text-xs font-bold text-slate-800">
+              Unggah Tanda Tangan Guru <span class="text-slate-500 font-normal">(PNG transparan / JPG)</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" id="ttdGuruInput" accept="image/png, image/jpeg"
+                class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer" />
+              <!-- Tombol Simpan Khusus Guru Sugeng Hidayat -->
+              <button type="button" id="btnSimpanTtdSugeng" class="hidden btn-timbul-hijau inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Tanda Tangan
+              </button>
+              <button type="button" id="btnHapusTtdGuru" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+              </button>
+            </div>
+            <p id="ttdGuruStatus" class="text-[11px] text-slate-500">Belum ada tanda tangan guru yang diunggah.</p>
+          </div>
+          <div id="ttdGuruPreviewWrap" class="hidden bg-white border border-dashed border-slate-300 rounded-lg p-2 flex items-center justify-center w-40 h-20 shrink-0">
+            <img id="ttdGuruPreview" src="" alt="Pratinjau TTD Guru" class="max-h-16 max-w-full object-contain" />
+          </div>
+        </div>
+
+        <!-- Baris 3: Mapel, BAB, Fase, Kelas, Semester -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 pt-2 border-t border-slate-100">
           <div>
             <label for="mapel" class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
@@ -224,13 +265,10 @@
             </select>
           </div>
           <div class="md:col-span-2">
-            <label for="spesifikMateri" class="block text-xs font-semibold text-slate-700 mb-1">
-              Spesifik Materi (Objek / Lokasi Kontekstual)
-            </label>
+            <label for="spesifikMateri" class="block text-xs font-semibold text-slate-700 mb-1">Spesifik Materi (Objek / Lokasi Kontekstual)</label>
             <input type="text" id="spesifikMateri"
               placeholder="Contoh: Benda-benda bangun datar di ruang kelas SDN Ranuklindungan I, atau danau Ranu Grati..."
               class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
-            <p class="text-[11px] text-slate-500 mt-1">Tuliskan objek atau lokasi nyata yang relevan agar AI menyusun contoh, konteks, dan rekomendasi gambar yang sesuai.</p>
           </div>
         </div>
 
@@ -238,7 +276,7 @@
         <div class="flex items-center gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
           <input type="checkbox" id="sertakanGambar" checked class="w-4 h-4 accent-amber-600 rounded" />
           <label for="sertakanGambar" class="text-xs font-medium text-amber-900 cursor-pointer">
-            Sertakan / sematkan ilustrasi gambar yang relevan pada <strong>Bagian C. Pengalaman Belajar</strong> (jika materi membutuhkan visualisasi).
+            Sertakan ilustrasi gambar yang relevan pada <strong>Bagian C. Pengalaman Belajar</strong>.
           </label>
         </div>
 
@@ -260,8 +298,25 @@
     <!-- Loading Indicator -->
     <div id="loadingBox" class="hidden bg-white rounded-2xl border border-amber-200 p-8 text-center shadow-sm no-print">
       <div class="inline-block w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-bold text-slate-800">Sedang menyusun Rencana Pembelajaran Mendalam (RPM)...</p>
-      <p class="text-xs text-slate-500 mt-1">Mengolah data ATP, menyesuaikan BAB &amp; Tujuan Pembelajaran, serta menyiapkan ilustrasi visual.</p>
+      <p class="text-sm font-bold text-slate-800">Sedang menyusun RPM &amp; membuat link HTML untuk Kepala Sekolah...</p>
+    </div>
+
+    <!-- Kotak Link HTML untuk Kepala Sekolah -->
+    <div id="kepsekLinkBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-4 no-print flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="text-xs text-emerald-950">
+        <p class="font-bold flex items-center gap-1.5">
+          <i data-lucide="link" class="w-4 h-4 text-emerald-700"></i> Link HTML Khusus Kepala Sekolah (Siap Ditandatangani)
+        </p>
+        <p id="kepsekLinkText" class="text-emerald-800 mt-0.5 break-all">Sedang membuat tautan...</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnCopyKepsekLink" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Link
+        </button>
+        <a id="btnOpenKepsekLink" href="#" target="_blank" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-emerald-400 text-emerald-800 text-xs font-bold">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka
+        </a>
+      </div>
     </div>
 
     <!-- Preview Dokumen RPM -->
@@ -269,7 +324,7 @@
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 no-print">
         <div class="flex items-center gap-2">
           <i data-lucide="eye" class="w-5 h-5 text-emerald-600"></i>
-          <h2 class="text-base font-bold text-slate-900">Pratinjau Dokumen RPM (Sesuai Format Template)</h2>
+          <h2 class="text-base font-bold text-slate-900">Pratinjau Dokumen RPM</h2>
         </div>
         <button type="button" onclick="window.print()" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
           <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
@@ -280,36 +335,59 @@
 
   </main>
 
+  <!-- Modal Tanda Tangan Kepala Sekolah (Support HP & Laptop) -->
+  <div id="kepsekSignModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Tanda Tangan Kepala Sekolah</h3>
+          <p class="text-[11px] text-slate-500">Goreskan tanda tangan menggunakan jari (HP) atau mouse (laptop).</p>
+        </div>
+        <button type="button" id="btnCloseSignModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+        <canvas id="kepsekCanvas" width="400" height="190" class="w-full h-48 bg-white block"></canvas>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button type="button" id="btnClearCanvas" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+          Ulangi / Hapus
+        </button>
+        <button type="button" id="btnSudahTtd" class="btn-timbul-hijau px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">
+          Sudah
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // =========================================================================
-    // KONFIGURASI BACKEND & SSO
-    // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
+    const STORAGE_KEY_SUGENG_TTD = "siranuk_ttd_sugeng_hidayat";
 
-    const KELAS_BY_FASE = {
-      A: ["I", "II"],
-      B: ["III", "IV"],
-      C: ["V", "VI"]
-    };
-
+    const KELAS_BY_FASE = { A: ["I", "II"], B: ["III", "IV"], C: ["V", "VI"] };
     const KODE_MAPEL = {
-      "Matematika": "MTK",
-      "Bahasa Indonesia": "BIN",
-      "IPAS": "IPAS",
-      "Pendidikan Pancasila": "PPKN",
-      "Bahasa Inggris": "BIG",
-      "Seni Rupa": "SRP",
-      "PJOK": "PJOK",
-      "Bahasa Jawa": "BJW",
-      "PAI dan Budi Pekerti": "PAI"
+      "Matematika": "MTK", "Bahasa Indonesia": "BIN", "IPAS": "IPAS",
+      "Pendidikan Pancasila": "PPKN", "Bahasa Inggris": "BIG", "Seni Rupa": "SRP",
+      "PJOK": "PJOK", "Bahasa Jawa": "BJW", "PAI dan Budi Pekerti": "PAI"
     };
 
     let currentRpmData = null;
+    let currentRpmId = null;
+    let currentShareUrl = "";
     let cachedBabList = [];
+    let ttdGuruDataUrl = "";
+    let ttdKepsekDataUrl = "";
+    let isDrawing = false;
+    let hasDrawn = false;
 
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       initSsoAndTahun();
+      initGuruSignatureState();
+      initKepsekCanvas();
       updateAlokasiRancangan();
       bindEvents();
     });
@@ -317,29 +395,47 @@
     function initSsoAndTahun() {
       const ssoNama = localStorage.getItem("siranuk_nama") || sessionStorage.getItem("siranuk_nama") || "Sugeng Hidayat, S.Pd.";
       const ssoSekolah = localStorage.getItem("siranuk_sekolah") || sessionStorage.getItem("siranuk_sekolah") || "SDN RANUKLINDUNGAN I";
-
       document.getElementById("namaGuru").value = ssoNama;
       document.getElementById("namaSekolah").value = ssoSekolah;
 
       const now = new Date();
       const year = now.getFullYear();
       const month = now.getMonth() + 1;
-      const tahunAjaran = month >= 7 ? `${year}–${year + 1}` : `${year - 1}–${year}`;
-      document.getElementById("tahunAjaran").value = tahunAjaran;
+      document.getElementById("tahunAjaran").value = month >= 7 ? `${year}–${year + 1}` : `${year - 1}–${year}`;
     }
 
-    /**
-     * Hitung Alokasi Rancangan Otomatis: 1 JP = 35 menit
-     * Format resmi: "[Total JP] JP (35 menit × [Total JP])"
-     */
+    function isSugengHidayat() {
+      return document.getElementById("namaGuru").value.toLowerCase().includes("sugeng hidayat");
+    }
+
+    function initGuruSignatureState() {
+      const btnSimpan = document.getElementById("btnSimpanTtdSugeng");
+      if (isSugengHidayat()) {
+        btnSimpan.classList.remove("hidden");
+        const saved = localStorage.getItem(STORAGE_KEY_SUGENG_TTD);
+        if (saved) {
+          ttdGuruDataUrl = saved;
+          showGuruTtdPreview(saved, "Tanda tangan tersimpan otomatis untuk Sugeng Hidayat.");
+        }
+      }
+    }
+
+    function showGuruTtdPreview(dataUrl, msg) {
+      document.getElementById("ttdGuruPreview").src = dataUrl;
+      document.getElementById("ttdGuruPreviewWrap").classList.remove("hidden");
+      document.getElementById("btnHapusTtdGuru").classList.remove("hidden");
+      document.getElementById("ttdGuruStatus").textContent = msg;
+      if (currentRpmData) {
+        currentRpmData.ttdGuru = dataUrl;
+        renderPreview(currentRpmData);
+      }
+    }
+
     function updateAlokasiRancangan() {
       const jml = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
       document.getElementById("alokasiRancangan").value = `${jml} JP (35 menit × ${jml})`;
     }
 
-    /**
-     * Deteksi elemen yang relevan untuk Matematika/mapel lain di sisi frontend
-     */
     function detectElemenFrontend(mapel, materiText) {
       const m = String(mapel || "").toLowerCase();
       const t = String(materiText || "").toLowerCase();
@@ -357,32 +453,161 @@
     function bindEvents() {
       const faseEl = document.getElementById("fase");
       const kelasEl = document.getElementById("kelas");
-      const mapelEl = document.getElementById("mapel");
-      const babEl = document.getElementById("bab");
-      const semEl = document.getElementById("semester");
-      const jmlEl = document.getElementById("jumlahPertemuan");
 
       faseEl.addEventListener("change", () => {
         const list = KELAS_BY_FASE[faseEl.value] || [];
-        kelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
-          list.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
+        kelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` + list.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
         updateAutoFields();
       });
 
-      [mapelEl, kelasEl, semEl].forEach(el => {
-        el.addEventListener("change", () => updateAutoFields(false));
+      ["mapel", "kelas", "semester"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => updateAutoFields(false));
       });
 
-      babEl.addEventListener("change", () => {
+      document.getElementById("bab").addEventListener("change", () => {
         applySelectedBabFromCache();
         updateAutoFields(true);
       });
 
-      jmlEl.addEventListener("change", updateAlokasiRancangan);
-
+      document.getElementById("jumlahPertemuan").addEventListener("change", updateAlokasiRancangan);
       document.getElementById("btnDeteksiUlang").addEventListener("click", () => updateAutoFields(false));
       document.getElementById("rpmForm").addEventListener("submit", handleGenerateRpm);
       document.getElementById("btnDownloadDocx").addEventListener("click", exportToDocx);
+
+      // Upload TTD Guru
+      document.getElementById("ttdGuruInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          ttdGuruDataUrl = reader.result;
+          showGuruTtdPreview(ttdGuruDataUrl, `Tanda tangan dipilih: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Simpan TTD Khusus Sugeng Hidayat
+      document.getElementById("btnSimpanTtdSugeng").addEventListener("click", () => {
+        if (!ttdGuruDataUrl) {
+          alert("Silakan unggah gambar tanda tangan terlebih dahulu.");
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_SUGENG_TTD, ttdGuruDataUrl);
+        document.getElementById("ttdGuruStatus").textContent = "Tanda tangan berhasil disimpan permanen untuk akun Sugeng Hidayat.";
+        alert("Tanda tangan berhasil disimpan! Berikutnya tidak perlu mengunggah lagi.");
+      });
+
+      // Hapus TTD Guru
+      document.getElementById("btnHapusTtdGuru").addEventListener("click", () => {
+        ttdGuruDataUrl = "";
+        document.getElementById("ttdGuruInput").value = "";
+        document.getElementById("ttdGuruPreviewWrap").classList.add("hidden");
+        document.getElementById("btnHapusTtdGuru").classList.add("hidden");
+        document.getElementById("ttdGuruStatus").textContent = "Tanda tangan dihapus.";
+        if (isSugengHidayat()) localStorage.removeItem(STORAGE_KEY_SUGENG_TTD);
+        if (currentRpmData) {
+          currentRpmData.ttdGuru = "";
+          renderPreview(currentRpmData);
+        }
+      });
+
+      // Salin Link Kepala Sekolah
+      document.getElementById("btnCopyKepsekLink").addEventListener("click", () => {
+        if (!currentShareUrl) return;
+        navigator.clipboard.writeText(currentShareUrl).then(() => {
+          alert("Link HTML Kepala Sekolah berhasil disalin!");
+        });
+      });
+
+      // Modal TTD Kepsek
+      document.getElementById("btnCloseSignModal").addEventListener("click", closeKepsekModal);
+      document.getElementById("btnClearCanvas").addEventListener("click", clearKepsekCanvas);
+      document.getElementById("btnSudahTtd").addEventListener("click", applyKepsekSignature);
+    }
+
+    function initKepsekCanvas() {
+      const canvas = document.getElementById("kepsekCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#0f172a";
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        hasDrawn = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      };
+      const end = () => { isDrawing = false; };
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", end);
+    }
+
+    function openKepsekModal() {
+      document.getElementById("kepsekSignModal").classList.remove("hidden");
+    }
+    function closeKepsekModal() {
+      document.getElementById("kepsekSignModal").classList.add("hidden");
+    }
+    function clearKepsekCanvas() {
+      const canvas = document.getElementById("kepsekCanvas");
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+    }
+
+    async function applyKepsekSignature() {
+      if (!hasDrawn) {
+        alert("Silakan goreskan tanda tangan terlebih dahulu.");
+        return;
+      }
+      const canvas = document.getElementById("kepsekCanvas");
+      ttdKepsekDataUrl = canvas.toDataURL("image/png");
+      if (currentRpmData) {
+        currentRpmData.ttdKepsek = ttdKepsekDataUrl;
+        renderPreview(currentRpmData);
+      }
+      closeKepsekModal();
+
+      if (API_URL && currentRpmId) {
+        try {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "saveKepsekSignature",
+              idRpm: currentRpmId,
+              ttdKepsek: ttdKepsekDataUrl
+            })
+          });
+        } catch (err) {
+          console.warn("Gagal menyimpan TTD Kepsek ke server:", err);
+        }
+      }
     }
 
     function applySelectedBabFromCache() {
@@ -413,12 +638,7 @@
       const modulBox = document.getElementById("modulStatusBox");
 
       updateAlokasiRancangan();
-
-      if (!mapel) {
-        atpText.textContent = "Pilih Mata Pelajaran untuk memuat daftar BAB dari CP-ATP.";
-        modulText.textContent = "Pilih Mapel, Fase, Kelas, dan Semester untuk mendeteksi Modul Ajar.";
-        return;
-      }
+      if (!mapel) return;
 
       if (API_URL) {
         try {
@@ -426,7 +646,6 @@
           const res = await fetch(url);
           const data = await res.json();
 
-          // Isi dropdown BAB hanya jika bukan event ganti BAB saja
           if (!isBabChangeOnly && Array.isArray(data.babList)) {
             cachedBabList = data.babList;
             const babSelect = document.getElementById("bab");
@@ -434,11 +653,7 @@
             if (cachedBabList.length > 0) {
               babSelect.innerHTML = `<option value="">-- Pilih BAB --</option>` +
                 cachedBabList.map(item => `<option value="${item.bab.replace(/"/g, '&quot;')}">${item.bab}</option>`).join("");
-              if (prevVal && cachedBabList.some(item => item.bab === prevVal)) {
-                babSelect.value = prevVal;
-              } else {
-                babSelect.selectedIndex = 1;
-              }
+              babSelect.value = (prevVal && cachedBabList.some(i => i.bab === prevVal)) ? prevVal : cachedBabList[0].bab;
             } else {
               babSelect.innerHTML = `<option value="">-- Belum ada BAB di CP-ATP --</option>`;
             }
@@ -449,18 +664,16 @@
             if (data.kodeTpElemen) document.getElementById("kodeTpElemen").value = data.kodeTpElemen;
             if (data.kompetensiSiswa) document.getElementById("kompetensiSiswa").value = data.kompetensiSiswa;
           } else {
-            setStatusBox(atpBox, atpText, false, "ATP belum ditemukan untuk kombinasi ini. Silakan buat dulu di CP-ATP.");
+            setStatusBox(atpBox, atpText, false, "ATP belum ditemukan untuk kombinasi ini.");
           }
 
           if (data.modulFound) {
-            setStatusBox(modulBox, modulText, true, `Modul Ajar tersimpan: ${data.modulTitle || "Terdeteksi di Drive"}`);
+            setStatusBox(modulBox, modulText, true, `Modul Ajar tersimpan: ${data.modulTitle}`);
           } else {
             setStatusBox(modulBox, modulText, false, "Modul Ajar belum diunggah untuk kombinasi ini.");
           }
         } catch (err) {
-          console.warn("Gagal mengambil konteks dari server:", err);
-          setStatusBox(atpBox, atpText, false, "Koneksi server belum merespons (menggunakan data lokal).");
-          setStatusBox(modulBox, modulText, false, "Koneksi server belum merespons.");
+          setStatusBox(atpBox, atpText, false, "Koneksi server belum merespons.");
         }
       }
     }
@@ -474,11 +687,12 @@
 
     async function handleGenerateRpm(e) {
       e.preventDefault();
-
       const jmlPertemuan = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
       const alokasiResmi = `${jmlPertemuan} JP (35 menit × ${jmlPertemuan})`;
+      currentRpmId = "RPM-" + Date.now();
 
       const payload = {
+        idRpm: currentRpmId,
         namaGuru: document.getElementById("namaGuru").value,
         namaSekolah: document.getElementById("namaSekolah").value,
         nipGuru: document.getElementById("nipGuru").value.trim(),
@@ -495,11 +709,14 @@
         kompetensiSiswa: document.getElementById("kompetensiSiswa").value,
         jumlahPertemuan: jmlPertemuan,
         spesifikMateri: document.getElementById("spesifikMateri").value.trim(),
-        sertakanGambar: document.getElementById("sertakanGambar").checked
+        sertakanGambar: document.getElementById("sertakanGambar").checked,
+        ttdGuru: ttdGuruDataUrl,
+        ttdKepsek: ttdKepsekDataUrl
       };
 
       document.getElementById("loadingBox").classList.remove("hidden");
       document.getElementById("previewSection").classList.add("hidden");
+      document.getElementById("kepsekLinkBox").classList.add("hidden");
       document.getElementById("btnGenerate").disabled = true;
 
       try {
@@ -509,19 +726,45 @@
             body: JSON.stringify({ action: "generateRpmAI", data: payload })
           });
           const result = await res.json();
-          if (result && result.rpm) {
-            currentRpmData = result.rpm;
-          } else {
-            currentRpmData = buildStructuredRpmFallback(payload);
-          }
+          currentRpmData = (result && result.rpm) ? { ...result.rpm, ttdGuru: ttdGuruDataUrl, ttdKepsek: ttdKepsekDataUrl } : buildStructuredRpmFallback(payload);
         } else {
-          await new Promise(r => setTimeout(r, 600));
           currentRpmData = buildStructuredRpmFallback(payload);
         }
 
         renderPreview(currentRpmData);
         document.getElementById("btnDownloadDocx").disabled = false;
         document.getElementById("previewSection").classList.remove("hidden");
+
+        // Buat link HTML mandiri untuk Kepala Sekolah
+        if (API_URL) {
+          const htmlStandalone = buildStandaloneKepsekHtml(currentRpmData, currentRpmId);
+          const linkRes = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "saveRpmShareLink",
+              idRpm: currentRpmId,
+              namaGuru: payload.namaGuru,
+              nipGuru: payload.nipGuru,
+              namaSekolah: payload.namaSekolah,
+              mapel: payload.mapel,
+              bab: payload.bab,
+              fase: payload.fase,
+              kelas: payload.kelas,
+              semester: payload.semester,
+              alokasiRancangan: alokasiResmi,
+              htmlContent: htmlStandalone,
+              ttdKepsek: ttdKepsekDataUrl
+            })
+          });
+          const linkData = await linkRes.json();
+          if (linkData && linkData.status === "success") {
+            currentShareUrl = linkData.shareUrl;
+            document.getElementById("kepsekLinkText").textContent = currentShareUrl;
+            document.getElementById("btnOpenKepsekLink").href = currentShareUrl;
+            document.getElementById("kepsekLinkBox").classList.remove("hidden");
+          }
+        }
+
         document.getElementById("previewSection").scrollIntoView({ behavior: "smooth" });
       } catch (err) {
         alert("Terjadi kendala saat menyusun RPM: " + err.message);
@@ -534,117 +777,71 @@
     function buildStructuredRpmFallback(p) {
       const konteks = p.spesifikMateri || `lingkungan kelas dan sekitar ${p.namaSekolah}`;
       const elemenBenar = detectElemenFrontend(p.mapel, `${p.bab} ${p.kompetensiSiswa}`);
-      const fokusTahap = [
-        "Memahami, Joyful dan Bermakna",
-        "Mengaplikasi, Joyful dan Bermakna",
-        "Mengaplikasi dan Mengomunikasikan",
-        "Merefleksi dan Asesmen",
-        "Pendalaman dan Penguatan Konsep",
-        "Evaluasi dan Proyek Mini"
-      ];
-
+      const fokusTahap = ["Memahami, Joyful dan Bermakna", "Mengaplikasi, Joyful dan Bermakna", "Mengaplikasi dan Mengomunikasikan", "Merefleksi dan Asesmen"];
       const pertemuan = [];
       for (let i = 1; i <= p.jumlahPertemuan; i++) {
-        const tahap = fokusTahap[(i - 1) % fokusTahap.length];
         pertemuan.push({
           label: `Pertemuan ${i}\n1 JP (35 menit × 1)`,
           kegiatanAwal: `Kegiatan Awal (5 menit) — Mindful\n1. Guru menyapa dan memeriksa kesiapan murid.\n2. Guru mengaitkan pengalaman murid terkait ${konteks} dengan BAB ${p.bab}.`,
-          kegiatanInti: `Kegiatan Inti (25 menit) — ${tahap}\n1. Eksplorasi (5 menit): murid mengamati contoh nyata terkait ${konteks}.\n2. Praktik (10 menit): murid mengerjakan LKPD untuk mencapai tujuan pembelajaran pada BAB ${p.bab}.\n3. Presentasi (7 menit): kelompok mempresentasikan hasil.\n4. Penguatan (3 menit): guru memberi penguatan.`,
-          kegiatanPenutup: `Kegiatan Penutup (5 menit) — Refleksi\n1. Murid menyebutkan satu hal yang dipahami hari ini.\n2. Guru memberikan umpan balik serta tindak lanjut.`,
-          gambarCaption: p.sertakanGambar
-            ? `Ilustrasi visual pembelajaran Pertemuan ${i}: ${konteks} (${p.mapel} - ${p.bab})`
-            : null,
-          gambarDataUrl: p.sertakanGambar ? createPlaceholderIllustration(`Pertemuan ${i}: ${p.mapel}`, konteks) : null
+          kegiatanInti: `Kegiatan Inti (25 menit) — ${fokusTahap[(i - 1) % fokusTahap.length]}\n1. Eksplorasi: mengamati contoh nyata ${konteks}.\n2. Praktik: mengerjakan LKPD BAB ${p.bab}.\n3. Presentasi kelompok dan penguatan konsep.`,
+          kegiatanPenutup: `Kegiatan Penutup (5 menit) — Refleksi\n1. Murid menyimpulkan pembelajaran.\n2. Guru memberi umpan balik.`,
+          gambarCaption: p.sertakanGambar ? `Ilustrasi visual Pertemuan ${i}: ${konteks}` : null
         });
       }
-
       return {
         ...p,
         identifikasi: {
-          pesertaDidik: "Asesmen awal untuk memetakan pengetahuan prasyarat, minat, dan kebutuhan dukungan; hasil digunakan untuk diferensiasi.",
+          pesertaDidik: "Asesmen awal untuk memetakan pengetahuan prasyarat, minat, dan kebutuhan dukungan.",
           materiInti: `${p.mapel} — ${p.bab} (${konteks})`,
           dimensiProfil: "Penalaran kritis, kemandirian, komunikasi, kolaborasi"
         },
         desain: {
-          acuanCp: `Elemen: ${elemenBenar} (${p.mapel} Fase ${p.fase}); mengacu pada CP resmi dan ATP sekolah untuk ${p.bab}.`,
-          tujuanPembelajaran: p.kompetensiSiswa || `Peserta didik mampu memahami dan menerapkan konsep pada ${p.bab}.`,
-          penyesuaianAtp: `${p.kompetensiSiswa || p.bab} melalui benda konkret, model gambar, dan masalah sehari-hari (${konteks}).`,
-          lintasDisiplin: "Bahasa Indonesia (menjelaskan strategi dan alasan); IPAS (data dan konteks pengukuran) sesuai relevansi.",
+          acuanCp: `Elemen: ${elemenBenar} (${p.mapel} Fase ${p.fase}); mengacu CP resmi dan ATP sekolah.`,
+          tujuanPembelajaran: p.kompetensiSiswa || `Peserta didik mampu memahami dan menerapkan konsep ${p.bab}.`,
+          penyesuaianAtp: `${p.kompetensiSiswa || p.bab} melalui benda konkret dan masalah sehari-hari (${konteks}).`,
+          lintasDisiplin: "Bahasa Indonesia; IPAS sesuai relevansi.",
           praktikPedagogis: "Eksplorasi konkret–gambar–simbol, diskusi dan pemecahan masalah",
           kemitraanLingkungan: `Kelas dan lingkungan ${p.namaSekolah} / ${konteks}`,
-          digital: "Papan interaktif/proyektor untuk simulasi; alternatif manipulatif fisik"
+          digital: "Papan interaktif/proyektor; alternatif manipulatif fisik"
         },
         pertemuan,
         asesmen: {
-          awal: "Pertanyaan pemantik dan cek kemampuan prasyarat yang relevan dengan tujuan.",
-          formatif: "Observasi proses, hasil LKPD, umpan balik, dan tiket keluar.",
-          akhir: `Tugas/produk/unjuk kerja individual yang mengukur tujuan: ${p.kompetensiSiswa || p.bab}`,
-          kktp: "Belum berkembang; Mulai berkembang; Berkembang sesuai harapan; Berkembang sangat baik. Kriteria spesifik: ketepatan, alasan, dan penerapan.",
-          tindakLanjut: "Pendampingan terarah bagi murid yang membutuhkan; pengayaan kontekstual bagi yang sudah menguasai."
+          awal: "Pertanyaan pemantik dan cek kemampuan prasyarat.",
+          formatif: "Observasi proses, hasil LKPD, dan tiket keluar.",
+          akhir: `Tugas/unjuk kerja mengukur tujuan: ${p.kompetensiSiswa || p.bab}`,
+          kktp: "Belum berkembang; Mulai berkembang; Berkembang sesuai harapan; Berkembang sangat baik.",
+          tindakLanjut: "Pendampingan terarah dan pengayaan kontekstual."
         }
       };
-    }
-
-    function createPlaceholderIllustration(title, subtitle) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 240;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#FAF8F5";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(12, 12, canvas.width - 24, 42);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText(`MEDIA VISUAL • ${title}`, 28, 39);
-      ctx.fillStyle = "#334155";
-      ctx.font = "15px sans-serif";
-      wrapCanvasText(ctx, `Konteks/Objek: ${subtitle}`, 28, 95, 580, 24);
-      ctx.fillStyle = "#64748b";
-      ctx.font = "italic 13px sans-serif";
-      ctx.fillText("Ganti dengan gambar ilustrasi dari server AI / aset lokal bila diperlukan.", 28, 204);
-      return canvas.toDataURL("image/png");
-    }
-
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(" ");
-      let line = "";
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + " ";
-        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-          ctx.fillText(line, x, y);
-          line = words[n] + " ";
-          y += lineHeight;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line, x, y);
     }
 
     function renderPreview(d) {
       const container = document.getElementById("previewContent");
       const esc = s => String(s || "").replace(/\n/g, "<br/>");
 
-      let pertemuanRows = d.pertemuan.map(pt => `
+      const pertemuanRows = d.pertemuan.map(pt => `
         <tr>
           <td style="width:22%; font-weight:700;">${esc(pt.label)}</td>
           <td>
             <div style="margin-bottom:6px;">${esc(pt.kegiatanAwal)}</div>
             <div style="margin-bottom:6px;">${esc(pt.kegiatanInti)}</div>
             <div style="margin-bottom:6px;">${esc(pt.kegiatanPenutup)}</div>
-            ${pt.gambarDataUrl ? `
-              <div style="margin-top:8px; padding:6px; border:1px dashed #94a3b8; border-radius:6px; background:#FAF8F5;">
-                <img src="${pt.gambarDataUrl}" alt="${pt.gambarCaption || 'Ilustrasi'}" style="max-width:100%; height:auto; display:block; margin:0 auto;" />
-                <div style="font-size:11px; color:#475569; text-align:center; margin-top:4px;"><em>${pt.gambarCaption}</em></div>
-              </div>
-            ` : (pt.gambarCaption ? `<div style="margin-top:6px; font-size:12px; color:#475569;"><em>Saran ilustrasi: ${pt.gambarCaption}</em></div>` : "")}
+            ${pt.gambarCaption ? `<div style="margin-top:6px; font-size:12px; color:#475569;"><em>Saran ilustrasi: ${pt.gambarCaption}</em></div>` : ""}
           </td>
         </tr>
       `).join("");
+
+      const ttdGuruHtml = d.ttdGuru
+        ? `<img src="${d.ttdGuru}" alt="TTD Guru" style="max-height:64px; margin:6px auto; display:block;" />`
+        : `<div style="height:64px;"></div>`;
+
+      const ttdKepsekHtml = d.ttdKepsek
+        ? `<img src="${d.ttdKepsek}" alt="TTD Kepala Sekolah" style="max-height:64px; margin:6px auto; display:block;" />`
+        : `<div style="height:64px; display:flex; align-items:center; justify-content:center;">
+             <button type="button" onclick="openKepsekModal()" class="no-print px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold shadow cursor-pointer">
+               ✍️ Tanda tangani
+             </button>
+           </div>`;
 
       container.innerHTML = `
         <div style="text-align:center; margin-bottom:14px;">
@@ -682,7 +879,7 @@
           <tr><td>Digital</td><td>${d.desain.digital}</td></tr>
         </table>
 
-        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">C. Pengalaman Belajar (rincian kegiatan setiap pertemuan)</h4>
+        <h4 style="font-size:14px; font-weight:700; margin:12px 0 6px;">C. Pengalaman Belajar</h4>
         <table class="doc-table">
           <tr><th style="width:22%;">Pertemuan</th><th>Kegiatan Pembelajaran</th></tr>
           ${pertemuanRows}
@@ -698,18 +895,16 @@
           <tr><td>Tindak lanjut</td><td>${d.asesmen.tindakLanjut}</td></tr>
         </table>
 
-        <p style="font-size:12px; color:#334155; margin-top:10px;">
-          <strong>Lampiran kerja:</strong> LKPD kasus, lembar observasi, rubrik spesifik TP, bahan bacaan/gambar, refleksi murid (dikembangkan pada tahap LKPD dan asesmen).
-        </p>
-
         <table style="width:100%; border:none; margin-top:24px; font-size:13px;">
           <tr>
-            <td style="width:50%; text-align:center; border:none;">
-              Mengetahui, Kepala Sekolah<br/><br/><br/><br/>
+            <td style="width:50%; text-align:center; border:none; vertical-align:top;">
+              Mengetahui, Kepala Sekolah
+              ${ttdKepsekHtml}
               <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
             </td>
-            <td style="width:50%; text-align:center; border:none;">
-              Guru Kelas ${d.kelas}<br/><br/><br/><br/>
+            <td style="width:50%; text-align:center; border:none; vertical-align:top;">
+              Guru Kelas ${d.kelas}
+              ${ttdGuruHtml}
               <strong>${d.namaGuru}</strong><br/>NIP. ${d.nipGuru}
             </td>
           </tr>
@@ -717,73 +912,165 @@
       `;
     }
 
+    /**
+     * Membuat file HTML mandiri untuk dibuka & ditandatangani langsung oleh Kepala Sekolah (HP / Laptop)
+     */
+    function buildStandaloneKepsekHtml(d, rpmId) {
+      const esc = s => String(s || "").replace(/\n/g, "<br/>");
+      const rows = d.pertemuan.map(pt => `
+        <tr>
+          <td style="width:22%; font-weight:700;">${esc(pt.label)}</td>
+          <td><div>${esc(pt.kegiatanAwal)}</div><div style="margin-top:6px;">${esc(pt.kegiatanInti)}</div><div style="margin-top:6px;">${esc(pt.kegiatanPenutup)}</div></td>
+        </tr>`).join("");
+
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RPM ${d.mapel} Kelas ${d.kelas} — Tanda Tangan Kepala Sekolah</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background:#FAF8F5; color:#0f172a; margin:0; padding:16px; }
+  .paper { max-width:900px; margin:0 auto; background:#fff; padding:24px; border-radius:14px; box-shadow:0 4px 20px rgba(0,0,0,.08); }
+  table { width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px; }
+  th, td { border:1px solid #1e293b; padding:8px; vertical-align:top; text-align:left; }
+  th { background:#e2e8f0; }
+  .btn-sign { background:#f59e0b; color:#0f172a; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer; }
+  .btn-sudah {
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    color:#fff; border:none; padding:10px 24px; border-radius:10px; font-weight:700; font-size:14px;
+    box-shadow: 0 4px 0 #15803d, 0 6px 12px rgba(22,163,74,.35); cursor:pointer;
+  }
+  .btn-sudah:active { transform:translateY(3px); box-shadow:0 1px 0 #15803d; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,.65); align-items:center; justify-content:center; padding:16px; }
+  .modal-box { background:#fff; width:100%; max-width:420px; border-radius:14px; padding:18px; }
+  canvas { width:100%; height:190px; border:2px dashed #94a3b8; border-radius:10px; touch-action:none; background:#fff; }
+</style>
+</head>
+<body>
+<div class="paper">
+  <div style="text-align:center; margin-bottom:14px;">
+    <h2 style="margin:0;">RENCANA PEMBELAJARAN MENDALAM (RPM)</h2>
+    <p style="margin:4px 0 0; font-weight:700;">${d.mapel.toUpperCase()} • ${d.bab ? d.bab.toUpperCase() + " • " : ""}KELAS ${d.kelas} / FASE ${d.fase}</p>
+  </div>
+  <table>
+    <tr><th style="width:28%;">Identitas</th><th>Keterangan</th></tr>
+    <tr><td>Sekolah / Tahun</td><td>${d.namaSekolah} / ${d.tahunAjaran}</td></tr>
+    <tr><td>Guru / NIP</td><td>${d.namaGuru} / ${d.nipGuru}</td></tr>
+    <tr><td>Kode TP / Elemen</td><td>${d.kodeTpElemen}</td></tr>
+    <tr><td>Alokasi rancangan</td><td>${d.alokasiRancangan}</td></tr>
+  </table>
+  <h4>A. Identifikasi</h4>
+  <table><tr><td style="width:28%;">Materi Inti</td><td>${d.identifikasi.materiInti}</td></tr><tr><td>Dimensi Profil</td><td>${d.identifikasi.dimensiProfil}</td></tr></table>
+  <h4>B. Desain Pembelajaran</h4>
+  <table><tr><td style="width:28%;">Acuan CP</td><td>${d.desain.acuanCp}</td></tr><tr><td>Tujuan Pembelajaran</td><td>${d.desain.tujuanPembelajaran}</td></tr></table>
+  <h4>C. Pengalaman Belajar</h4>
+  <table><tr><th style="width:22%;">Pertemuan</th><th>Kegiatan Pembelajaran</th></tr>${rows}</table>
+  <table style="border:none; margin-top:28px;">
+    <tr>
+      <td style="width:50%; text-align:center; border:none;">
+        Mengetahui, Kepala Sekolah<br/>
+        <div id="areaKepsekTtd" style="min-height:68px; display:flex; align-items:center; justify-content:center;">
+          ${d.ttdKepsek ? `<img src="${d.ttdKepsek}" style="max-height:64px;" />` : `<button class="btn-sign" onclick="document.getElementById('modalTtd').style.display='flex'">✍️ Tanda tangani</button>`}
+        </div>
+        <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
+      </td>
+      <td style="width:50%; text-align:center; border:none;">
+        Guru Kelas ${d.kelas}<br/>
+        <div style="min-height:68px; display:flex; align-items:center; justify-content:center;">
+          ${d.ttdGuru ? `<img src="${d.ttdGuru}" style="max-height:64px;" />` : ""}
+        </div>
+        <strong>${d.namaGuru}</strong><br/>NIP. ${d.nipGuru}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div id="modalTtd" class="modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;">Tanda Tangan Kepala Sekolah</h3>
+    <p style="margin:0 0 10px; font-size:12px; color:#475569;">Silakan tanda tangan di kotak bawah (HP atau laptop).</p>
+    <canvas id="cv" width="380" height="190"></canvas>
+    <div style="display:flex; justify-content:space-between; margin-top:12px;">
+      <button onclick="clearCv()" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9; cursor:pointer;">Ulangi</button>
+      <button class="btn-sudah" onclick="simpanTtd()">Sudah</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+  let draw = false, ok = false;
+  function pos(e){ const r = cv.getBoundingClientRect(); const cx = e.touches?e.touches[0].clientX:e.clientX; const cy = e.touches?e.touches[0].clientY:e.clientY; return { x:(cx-r.left)*(cv.width/r.width), y:(cy-r.top)*(cv.height/r.height) }; }
+  cv.addEventListener('mousedown', e=>{ draw=true; ok=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+  cv.addEventListener('mousemove', e=>{ if(!draw) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+  window.addEventListener('mouseup', ()=> draw=false);
+  cv.addEventListener('touchstart', e=>{ e.preventDefault(); draw=true; ok=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }, {passive:false});
+  cv.addEventListener('touchmove', e=>{ if(!draw) return; e.preventDefault(); const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }, {passive:false});
+  window.addEventListener('touchend', ()=> draw=false);
+  function clearCv(){ ctx.clearRect(0,0,cv.width,cv.height); ok=false; }
+  async function simpanTtd(){
+    if(!ok){ alert('Silakan tanda tangan terlebih dahulu.'); return; }
+    const dataUrl = cv.toDataURL('image/png');
+    document.getElementById('areaKepsekTtd').innerHTML = '<img src="'+dataUrl+'" style="max-height:64px;" />';
+    document.getElementById('modalTtd').style.display = 'none';
+    try {
+      await fetch('${API_URL}', {
+        method:'POST',
+        body: JSON.stringify({ action:'saveKepsekSignature', idRpm:'${rpmId}', ttdKepsek:dataUrl })
+      });
+    } catch(e){}
+  }
+<\/script>
+</body>
+</html>`;
+    }
+
     async function exportToDocx() {
       if (!currentRpmData) return;
       const d = currentRpmData;
       const { Document, Packer, Paragraph, Table, TableRow, TableCell, WidthType, AlignmentType, TextRun, HeadingLevel, BorderStyle, ImageRun } = window.docx;
 
+      const dataUrlToBytes = (url) => Uint8Array.from(atob(url.split(",")[1]), c => c.charCodeAt(0));
       const cell = (text, bold = false, widthPct = null, shade = null) => {
-        const lines = String(text || "").split("\n");
         const opts = {
-          children: lines.map(ln => new Paragraph({ children: [new TextRun({ text: ln, bold, size: 20 })] })),
+          children: String(text || "").split("\n").map(ln => new Paragraph({ children: [new TextRun({ text: ln, bold, size: 20 })] })),
           margins: { top: 80, bottom: 80, left: 100, right: 100 }
         };
         if (widthPct) opts.width = { size: widthPct, type: WidthType.PERCENTAGE };
         if (shade) opts.shading = { fill: shade };
         return new TableCell(opts);
       };
+      const makeTable = (rows) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows });
 
-      const makeTable = (rows) => new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows
-      });
-
-      const pertemuanRows = [
-        new TableRow({ children: [cell("Pertemuan", true, 22, "E2E8F0"), cell("Kegiatan Pembelajaran", true, 78, "E2E8F0")] })
-      ];
-
-      for (const pt of d.pertemuan) {
-        const children = [
-          new Paragraph({ children: [new TextRun({ text: pt.kegiatanAwal, size: 20 })] }),
-          new Paragraph({ children: [new TextRun({ text: pt.kegiatanInti, size: 20 })] }),
-          new Paragraph({ children: [new TextRun({ text: pt.kegiatanPenutup, size: 20 })] })
-        ];
-
-        if (pt.gambarDataUrl) {
-          const base64 = pt.gambarDataUrl.split(",")[1];
-          const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-          children.push(new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [new ImageRun({ data: bytes, transformation: { width: 420, height: 158 } })]
-          }));
-          children.push(new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: pt.gambarCaption || "", italics: true, size: 18 })]
-          }));
-        } else if (pt.gambarCaption) {
-          children.push(new Paragraph({
-            children: [new TextRun({ text: `Saran ilustrasi: ${pt.gambarCaption}`, italics: true, size: 18 })]
-          }));
-        }
-
-        pertemuanRows.push(new TableRow({
-          children: [
-            cell(pt.label, true, 22),
-            new TableCell({ width: { size: 78, type: WidthType.PERCENTAGE }, children, margins: { top: 80, bottom: 80, left: 100, right: 100 } })
-          ]
-        }));
+      const kepsekSignChildren = [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui, Kepala Sekolah", size: 20 })] })];
+      if (d.ttdKepsek) {
+        kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToBytes(d.ttdKepsek), transformation: { width: 140, height: 55 } })] }));
+      } else {
+        kepsekSignChildren.push(new Paragraph({ spacing: { before: 500 }, text: "" }));
       }
+      kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaKepsek, bold: true, size: 20 })] }));
+      kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipKepsek}`, size: 20 })] }));
+
+      const guruSignChildren = [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Guru Kelas ${d.kelas}`, size: 20 })] })];
+      if (d.ttdGuru) {
+        guruSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToBytes(d.ttdGuru), transformation: { width: 140, height: 55 } })] }));
+      } else {
+        guruSignChildren.push(new Paragraph({ spacing: { before: 500 }, text: "" }));
+      }
+      guruSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaGuru, bold: true, size: 20 })] }));
+      guruSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipGuru}`, size: 20 })] }));
 
       const doc = new Document({
         sections: [{
           children: [
             new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "RENCANA PEMBELAJARAN MENDALAM (RPM)", bold: true, size: 28 })] }),
             new Paragraph({
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 200 },
+              alignment: AlignmentType.CENTER, spacing: { after: 200 },
               children: [new TextRun({ text: `${d.mapel.toUpperCase()} • ${d.bab ? d.bab.toUpperCase() + " • " : ""}KELAS ${d.kelas} / FASE ${d.fase} • SEMESTER ${d.semester}`, bold: true, size: 22 })]
             }),
-
             makeTable([
               new TableRow({ children: [cell("Identitas", true, 28, "E2E8F0"), cell("Keterangan", true, 72, "E2E8F0")] }),
               new TableRow({ children: [cell("Sekolah / Tahun", false, 28), cell(`${d.namaSekolah} / ${d.tahunAjaran}`, false, 72)] }),
@@ -791,7 +1078,6 @@
               new TableRow({ children: [cell("Kode TP / Elemen", false, 28), cell(d.kodeTpElemen, false, 72)] }),
               new TableRow({ children: [cell("Alokasi rancangan", false, 28), cell(d.alokasiRancangan, false, 72)] })
             ]),
-
             new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "A. Identifikasi", bold: true, size: 22 })] }),
             makeTable([
               new TableRow({ children: [cell("Aspek", true, 28, "E2E8F0"), cell("Uraian", true, 72, "E2E8F0")] }),
@@ -799,7 +1085,6 @@
               new TableRow({ children: [cell("Materi inti", false, 28), cell(d.identifikasi.materiInti, false, 72)] }),
               new TableRow({ children: [cell("Dimensi profil lulusan", false, 28), cell(d.identifikasi.dimensiProfil, false, 72)] })
             ]),
-
             new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "B. Desain Pembelajaran", bold: true, size: 22 })] }),
             makeTable([
               new TableRow({ children: [cell("Komponen", true, 28, "E2E8F0"), cell("Rancangan", true, 72, "E2E8F0")] }),
@@ -811,25 +1096,6 @@
               new TableRow({ children: [cell("Kemitraan & lingkungan", false, 28), cell(d.desain.kemitraanLingkungan, false, 72)] }),
               new TableRow({ children: [cell("Digital", false, 28), cell(d.desain.digital, false, 72)] })
             ]),
-
-            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "C. Pengalaman Belajar (rincian kegiatan setiap pertemuan)", bold: true, size: 22 })] }),
-            makeTable(pertemuanRows),
-
-            new Paragraph({ heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: "D. Asesmen dan Tindak Lanjut", bold: true, size: 22 })] }),
-            makeTable([
-              new TableRow({ children: [cell("Komponen", true, 28, "E2E8F0"), cell("Instrumen / bukti", true, 72, "E2E8F0")] }),
-              new TableRow({ children: [cell("Awal", false, 28), cell(d.asesmen.awal, false, 72)] }),
-              new TableRow({ children: [cell("Formatif", false, 28), cell(d.asesmen.formatif, false, 72)] }),
-              new TableRow({ children: [cell("Akhir rangkaian", false, 28), cell(d.asesmen.akhir, false, 72)] }),
-              new TableRow({ children: [cell("Kriteria KKTP", false, 28), cell(d.asesmen.kktp, false, 72)] }),
-              new TableRow({ children: [cell("Tindak lanjut", false, 28), cell(d.asesmen.tindakLanjut, false, 72)] })
-            ]),
-
-            new Paragraph({
-              spacing: { before: 160, after: 200 },
-              children: [new TextRun({ text: "Lampiran kerja: LKPD kasus, lembar observasi, rubrik spesifik TP, bahan bacaan/gambar, refleksi murid (dikembangkan pada tahap LKPD dan asesmen).", italics: true, size: 19 })]
-            }),
-
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
               borders: {
@@ -837,36 +1103,19 @@
                 left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
                 insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
               },
-              rows: [
-                new TableRow({
-                  children: [
-                    new TableCell({
-                      width: { size: 50, type: WidthType.PERCENTAGE },
-                      children: [
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui, Kepala Sekolah", size: 20 })] }),
-                        new Paragraph({ spacing: { before: 500 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaKepsek, bold: true, size: 20 })] }),
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipKepsek}`, size: 20 })] })
-                      ]
-                    }),
-                    new TableCell({
-                      width: { size: 50, type: WidthType.PERCENTAGE },
-                      children: [
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Guru Kelas ${d.kelas}`, size: 20 })] }),
-                        new Paragraph({ spacing: { before: 500 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaGuru, bold: true, size: 20 })] }),
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipGuru}`, size: 20 })] })
-                      ]
-                    })
-                  ]
-                })
-              ]
+              rows: [new TableRow({
+                children: [
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: kepsekSignChildren }),
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: guruSignChildren })
+                ]
+              })]
             })
           ]
         }]
       });
 
       const blob = await Packer.toBlob(doc);
-      const fileName = `RPM_${d.mapel.replace(/\s+/g, "_")}_Kelas_${d.kelas}_Sem_${d.semester}.docx`;
-      saveAs(blob, fileName);
+      saveAs(blob, `RPM_${d.mapel.replace(/\s+/g, "_")}_Kelas_${d.kelas}_Sem_${d.semester}.docx`);
     }
   </script>
 </body>

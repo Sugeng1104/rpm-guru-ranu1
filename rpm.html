@@ -151,7 +151,6 @@
             <div class="flex flex-wrap items-center gap-2">
               <input type="file" id="ttdGuruInput" accept="image/png, image/jpeg"
                 class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer" />
-              <!-- Tombol Simpan Khusus Guru Sugeng Hidayat -->
               <button type="button" id="btnSimpanTtdSugeng" class="hidden btn-timbul-hijau inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold">
                 <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Tanda Tangan
               </button>
@@ -308,8 +307,12 @@
           <i data-lucide="link" class="w-4 h-4 text-emerald-700"></i> Link HTML Khusus Kepala Sekolah (Siap Ditandatangani)
         </p>
         <p id="kepsekLinkText" class="text-emerald-800 mt-0.5 break-all">Sedang membuat tautan...</p>
+        <p id="statusSyncTtdKepsek" class="text-[11px] text-amber-700 font-semibold mt-1">Status: Menunggu tanda tangan Kepala Sekolah (otomatis mengecek setiap 5 detik)...</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" id="btnCekTtdKepsek" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cek TTD
+        </button>
         <button type="button" id="btnCopyKepsekLink" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Link
         </button>
@@ -380,6 +383,7 @@
     let cachedBabList = [];
     let ttdGuruDataUrl = "";
     let ttdKepsekDataUrl = "";
+    let pollTtdInterval = null;
     let isDrawing = false;
     let hasDrawn = false;
 
@@ -473,6 +477,7 @@
       document.getElementById("btnDeteksiUlang").addEventListener("click", () => updateAutoFields(false));
       document.getElementById("rpmForm").addEventListener("submit", handleGenerateRpm);
       document.getElementById("btnDownloadDocx").addEventListener("click", exportToDocx);
+      document.getElementById("btnCekTtdKepsek").addEventListener("click", cekTtdKepsekOtomatis);
 
       // Upload TTD Guru
       document.getElementById("ttdGuruInput").addEventListener("change", (e) => {
@@ -592,6 +597,11 @@
         currentRpmData.ttdKepsek = ttdKepsekDataUrl;
         renderPreview(currentRpmData);
       }
+      const statusEl = document.getElementById("statusSyncTtdKepsek");
+      if (statusEl) {
+        statusEl.textContent = "Status: Sudah Ditandatangani Kepala Sekolah ✓";
+        statusEl.className = "text-[11px] text-emerald-700 font-bold mt-1";
+      }
       closeKepsekModal();
 
       if (API_URL && currentRpmId) {
@@ -608,6 +618,39 @@
           console.warn("Gagal menyimpan TTD Kepsek ke server:", err);
         }
       }
+    }
+
+    /**
+     * Sinkronisasi otomatis: menarik tanda tangan Kepala Sekolah dari Google Sheet Rekap RPM
+     */
+    async function cekTtdKepsekOtomatis() {
+      if (!API_URL || !currentRpmId || !currentRpmData) return;
+      try {
+        const res = await fetch(`${API_URL}?action=getKepsekSignature&id=${encodeURIComponent(currentRpmId)}`);
+        const data = await res.json();
+        if (data && data.status === "success" && data.ttdKepsek) {
+          ttdKepsekDataUrl = data.ttdKepsek;
+          currentRpmData.ttdKepsek = data.ttdKepsek;
+          renderPreview(currentRpmData);
+          const statusEl = document.getElementById("statusSyncTtdKepsek");
+          if (statusEl) {
+            statusEl.textContent = "Status: Sudah Ditandatangani Kepala Sekolah ✓ (Tersinkronisasi otomatis)";
+            statusEl.className = "text-[11px] text-emerald-700 font-bold mt-1";
+          }
+          if (pollTtdInterval) {
+            clearInterval(pollTtdInterval);
+            pollTtdInterval = null;
+          }
+        }
+      } catch (err) {
+        console.warn("Gagal mengecek TTD Kepala Sekolah:", err);
+      }
+    }
+
+    function mulaiPantauTtdKepsek() {
+      if (pollTtdInterval) clearInterval(pollTtdInterval);
+      cekTtdKepsekOtomatis();
+      pollTtdInterval = setInterval(cekTtdKepsekOtomatis, 5000);
     }
 
     function applySelectedBabFromCache() {
@@ -690,6 +733,7 @@
       const jmlPertemuan = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
       const alokasiResmi = `${jmlPertemuan} JP (35 menit × ${jmlPertemuan})`;
       currentRpmId = "RPM-" + Date.now();
+      ttdKepsekDataUrl = ""; // reset TTD Kepsek untuk dokumen baru
 
       const payload = {
         idRpm: currentRpmId,
@@ -711,7 +755,7 @@
         spesifikMateri: document.getElementById("spesifikMateri").value.trim(),
         sertakanGambar: document.getElementById("sertakanGambar").checked,
         ttdGuru: ttdGuruDataUrl,
-        ttdKepsek: ttdKepsekDataUrl
+        ttdKepsek: ""
       };
 
       document.getElementById("loadingBox").classList.remove("hidden");
@@ -726,7 +770,7 @@
             body: JSON.stringify({ action: "generateRpmAI", data: payload })
           });
           const result = await res.json();
-          currentRpmData = (result && result.rpm) ? { ...result.rpm, ttdGuru: ttdGuruDataUrl, ttdKepsek: ttdKepsekDataUrl } : buildStructuredRpmFallback(payload);
+          currentRpmData = (result && result.rpm) ? { ...result.rpm, ttdGuru: ttdGuruDataUrl, ttdKepsek: "" } : buildStructuredRpmFallback(payload);
         } else {
           currentRpmData = buildStructuredRpmFallback(payload);
         }
@@ -753,7 +797,7 @@
               semester: payload.semester,
               alokasiRancangan: alokasiResmi,
               htmlContent: htmlStandalone,
-              ttdKepsek: ttdKepsekDataUrl
+              ttdKepsek: ""
             })
           });
           const linkData = await linkRes.json();
@@ -762,6 +806,12 @@
             document.getElementById("kepsekLinkText").textContent = currentShareUrl;
             document.getElementById("btnOpenKepsekLink").href = currentShareUrl;
             document.getElementById("kepsekLinkBox").classList.remove("hidden");
+            const statusEl = document.getElementById("statusSyncTtdKepsek");
+            if (statusEl) {
+              statusEl.textContent = "Status: Menunggu tanda tangan Kepala Sekolah (otomatis mengecek setiap 5 detik)...";
+              statusEl.className = "text-[11px] text-amber-700 font-semibold mt-1";
+            }
+            mulaiPantauTtdKepsek();
           }
         }
 
@@ -912,9 +962,6 @@
       `;
     }
 
-    /**
-     * Membuat file HTML mandiri untuk dibuka & ditandatangani langsung oleh Kepala Sekolah (HP / Laptop)
-     */
     function buildStandaloneKepsekHtml(d, rpmId) {
       const esc = s => String(s || "").replace(/\n/g, "<br/>");
       const rows = d.pertemuan.map(pt => `
@@ -971,7 +1018,7 @@
       <td style="width:50%; text-align:center; border:none;">
         Mengetahui, Kepala Sekolah<br/>
         <div id="areaKepsekTtd" style="min-height:68px; display:flex; align-items:center; justify-content:center;">
-          ${d.ttdKepsek ? `<img src="${d.ttdKepsek}" style="max-height:64px;" />` : `<button class="btn-sign" onclick="document.getElementById('modalTtd').style.display='flex'">✍️ Tanda tangani</button>`}
+          <button class="btn-sign" onclick="document.getElementById('modalTtd').style.display='flex'">✍️ Tanda tangani</button>
         </div>
         <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
       </td>

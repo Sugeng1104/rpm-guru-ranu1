@@ -23,7 +23,6 @@
     .btn-interactive:active:not(:disabled) {
       transform: translateY(0px) scale(0.98);
     }
-    /* Tombol hijau dengan efek timbul (3D) */
     .btn-timbul-hijau {
       background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
       color: #ffffff;
@@ -250,18 +249,24 @@
             class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 readonly-locked resize-none" readonly></textarea>
         </div>
 
-        <!-- Baris 6: Jumlah Pertemuan & Spesifik Materi -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+        <!-- Baris 6: Dipisah menjadi 1. Pertemuan (1–6) & 2. Jumlah JP (angka), plus Spesifik Materi -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
           <div>
-            <label for="jumlahPertemuan" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pertemuan Kegiatan Pembelajaran *</label>
+            <label for="jumlahPertemuan" class="block text-xs font-semibold text-slate-700 mb-1">1. Pertemuan *</label>
             <select id="jumlahPertemuan" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
-              <option value="1">1 Pertemuan (1 JP)</option>
-              <option value="2" selected>2 Pertemuan (2 JP)</option>
-              <option value="3">3 Pertemuan (3 JP)</option>
-              <option value="4">4 Pertemuan (4 JP)</option>
-              <option value="5">5 Pertemuan (5 JP)</option>
-              <option value="6">6 Pertemuan (6 JP)</option>
+              <option value="1">Pertemuan 1</option>
+              <option value="2">Pertemuan 2</option>
+              <option value="3">Pertemuan 3</option>
+              <option value="4">Pertemuan 4</option>
+              <option value="5">Pertemuan 5</option>
+              <option value="6">Pertemuan 6</option>
             </select>
+          </div>
+          <div>
+            <label for="jumlahJp" class="block text-xs font-semibold text-slate-700 mb-1">2. Jumlah JP *</label>
+            <input type="number" id="jumlahJp" min="1" max="20" value="2" required
+              placeholder="Contoh: 2"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
           </div>
           <div class="md:col-span-2">
             <label for="spesifikMateri" class="block text-xs font-semibold text-slate-700 mb-1">Spesifik Materi (Objek / Lokasi Kontekstual)</label>
@@ -436,8 +441,8 @@
     }
 
     function updateAlokasiRancangan() {
-      const jml = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
-      document.getElementById("alokasiRancangan").value = `${jml} JP (35 menit × ${jml})`;
+      const jmlJp = parseInt(document.getElementById("jumlahJp").value, 10) || 1;
+      document.getElementById("alokasiRancangan").value = `${jmlJp} JP (35 menit × ${jmlJp})`;
     }
 
     function detectElemenFrontend(mapel, materiText) {
@@ -461,7 +466,7 @@
       faseEl.addEventListener("change", () => {
         const list = KELAS_BY_FASE[faseEl.value] || [];
         kelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` + list.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
-        updateAutoFields();
+        updateAutoFields(false);
       });
 
       ["mapel", "kelas", "semester"].forEach(id => {
@@ -473,7 +478,8 @@
         updateAutoFields(true);
       });
 
-      document.getElementById("jumlahPertemuan").addEventListener("change", updateAlokasiRancangan);
+      document.getElementById("jumlahJp").addEventListener("input", updateAlokasiRancangan);
+      document.getElementById("jumlahJp").addEventListener("change", updateAlokasiRancangan);
       document.getElementById("btnDeteksiUlang").addEventListener("click", () => updateAutoFields(false));
       document.getElementById("rpmForm").addEventListener("submit", handleGenerateRpm);
       document.getElementById("btnDownloadDocx").addEventListener("click", exportToDocx);
@@ -620,9 +626,6 @@
       }
     }
 
-    /**
-     * Sinkronisasi otomatis anti-cache dengan fallback Mapel + Kelas + Guru
-     */
     async function cekTtdKepsekOtomatis() {
       if (!API_URL || !currentRpmData) return;
       const statusEl = document.getElementById("statusSyncTtdKepsek");
@@ -705,8 +708,8 @@
 
       if (API_URL) {
         try {
-          const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}&bab=${encodeURIComponent(selectedBab)}`;
-          const res = await fetch(url);
+          const url = `${API_URL}?action=getRpmContext&mapel=${encodeURIComponent(mapel)}&fase=${encodeURIComponent(fase)}&kelas=${encodeURIComponent(kelas)}&semester=${encodeURIComponent(semester)}&bab=${encodeURIComponent(selectedBab)}&t=${Date.now()}`;
+          const res = await fetch(url, { cache: "no-store" });
           const data = await res.json();
 
           if (!isBabChangeOnly && Array.isArray(data.babList)) {
@@ -723,7 +726,7 @@
           }
 
           if (data.atpFound) {
-            setStatusBox(atpBox, atpText, true, `ATP terdeteksi: ${data.atpLabel || "Tersedia di Rekap CP-ATP"}`);
+            setStatusBox(atpBox, atpText, true, `ATP terdeteksi: ${cachedBabList.length} BAB tersedia (${data.atpLabel || "Rekap CP-ATP"})`);
             if (data.kodeTpElemen) document.getElementById("kodeTpElemen").value = data.kodeTpElemen;
             if (data.kompetensiSiswa) document.getElementById("kompetensiSiswa").value = data.kompetensiSiswa;
           } else {
@@ -750,8 +753,9 @@
 
     async function handleGenerateRpm(e) {
       e.preventDefault();
-      const jmlPertemuan = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 2;
-      const alokasiResmi = `${jmlPertemuan} JP (35 menit × ${jmlPertemuan})`;
+      const jmlPertemuan = parseInt(document.getElementById("jumlahPertemuan").value, 10) || 1;
+      const jmlJp = parseInt(document.getElementById("jumlahJp").value, 10) || 1;
+      const alokasiResmi = `${jmlJp} JP (35 menit × ${jmlJp})`;
       currentRpmId = "RPM-" + Date.now();
       ttdKepsekDataUrl = "";
 
@@ -772,6 +776,7 @@
         alokasiRancangan: alokasiResmi,
         kompetensiSiswa: document.getElementById("kompetensiSiswa").value,
         jumlahPertemuan: jmlPertemuan,
+        jumlahJp: jmlJp,
         spesifikMateri: document.getElementById("spesifikMateri").value.trim(),
         sertakanGambar: document.getElementById("sertakanGambar").checked,
         ttdGuru: ttdGuruDataUrl,
@@ -799,7 +804,6 @@
         document.getElementById("btnDownloadDocx").disabled = false;
         document.getElementById("previewSection").classList.remove("hidden");
 
-        // Buat link HTML mandiri untuk Kepala Sekolah
         if (API_URL) {
           const htmlStandalone = buildStandaloneKepsekHtml(currentRpmData, currentRpmId);
           const linkRes = await fetch(API_URL, {
@@ -847,17 +851,16 @@
     function buildStructuredRpmFallback(p) {
       const konteks = p.spesifikMateri || `lingkungan kelas dan sekitar ${p.namaSekolah}`;
       const elemenBenar = detectElemenFrontend(p.mapel, `${p.bab} ${p.kompetensiSiswa}`);
-      const fokusTahap = ["Memahami, Joyful dan Bermakna", "Mengaplikasi, Joyful dan Bermakna", "Mengaplikasi dan Mengomunikasikan", "Merefleksi dan Asesmen"];
-      const pertemuan = [];
-      for (let i = 1; i <= p.jumlahPertemuan; i++) {
-        pertemuan.push({
-          label: `Pertemuan ${i}\n1 JP (35 menit × 1)`,
+      const jmlJp = Number(p.jumlahJp) || 1;
+      const pertemuan = [
+        {
+          label: `Pertemuan ${p.jumlahPertemuan}\n${jmlJp} JP (35 menit × ${jmlJp})`,
           kegiatanAwal: `Kegiatan Awal (5 menit) — Mindful\n1. Guru menyapa dan memeriksa kesiapan murid.\n2. Guru mengaitkan pengalaman murid terkait ${konteks} dengan BAB ${p.bab}.`,
-          kegiatanInti: `Kegiatan Inti (25 menit) — ${fokusTahap[(i - 1) % fokusTahap.length]}\n1. Eksplorasi: mengamati contoh nyata ${konteks}.\n2. Praktik: mengerjakan LKPD BAB ${p.bab}.\n3. Presentasi kelompok dan penguatan konsep.`,
+          kegiatanInti: `Kegiatan Inti (25 menit) — Memahami, Joyful dan Bermakna\n1. Eksplorasi: mengamati contoh nyata ${konteks}.\n2. Praktik: mengerjakan LKPD BAB ${p.bab}.\n3. Presentasi kelompok dan penguatan konsep.`,
           kegiatanPenutup: `Kegiatan Penutup (5 menit) — Refleksi\n1. Murid menyimpulkan pembelajaran.\n2. Guru memberi umpan balik.`,
-          gambarCaption: p.sertakanGambar ? `Ilustrasi visual Pertemuan ${i}: ${konteks}` : null
-        });
-      }
+          gambarCaption: p.sertakanGambar ? `Ilustrasi visual Pertemuan ${p.jumlahPertemuan}: ${konteks}` : null
+        }
+      ];
       return {
         ...p,
         identifikasi: {
@@ -968,12 +971,12 @@
         <table style="width:100%; border:none; margin-top:24px; font-size:13px;">
           <tr>
             <td style="width:50%; text-align:center; border:none; vertical-align:top;">
-              Mengetahui, Kepala Sekolah
+              Mengetahui,<br/>Kepala Sekolah
               ${ttdKepsekHtml}
               <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
             </td>
             <td style="width:50%; text-align:center; border:none; vertical-align:top;">
-              Guru Kelas ${d.kelas}
+              <br/>Guru Kelas ${d.kelas}
               ${ttdGuruHtml}
               <strong>${d.namaGuru}</strong><br/>NIP. ${d.nipGuru}
             </td>
@@ -1036,14 +1039,14 @@
   <table style="border:none; margin-top:28px;">
     <tr>
       <td style="width:50%; text-align:center; border:none;">
-        Mengetahui, Kepala Sekolah<br/>
+        Mengetahui,<br/>Kepala Sekolah<br/>
         <div id="areaKepsekTtd" style="min-height:68px; display:flex; align-items:center; justify-content:center;">
           <button class="btn-sign" onclick="document.getElementById('modalTtd').style.display='flex'">✍️ Tanda tangani</button>
         </div>
         <strong>${d.namaKepsek}</strong><br/>NIP. ${d.nipKepsek}
       </td>
       <td style="width:50%; text-align:center; border:none;">
-        Guru Kelas ${d.kelas}<br/>
+        <br/>Guru Kelas ${d.kelas}<br/>
         <div style="min-height:68px; display:flex; align-items:center; justify-content:center;">
           ${d.ttdGuru ? `<img src="${d.ttdGuru}" style="max-height:64px;" />` : ""}
         </div>
@@ -1112,7 +1115,10 @@
       };
       const makeTable = (rows) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows });
 
-      const kepsekSignChildren = [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui, Kepala Sekolah", size: 20 })] })];
+      const kepsekSignChildren = [
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Mengetahui,", size: 20 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Kepala Sekolah", size: 20 })] })
+      ];
       if (d.ttdKepsek) {
         kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToBytes(d.ttdKepsek), transformation: { width: 140, height: 55 } })] }));
       } else {
@@ -1121,7 +1127,10 @@
       kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.namaKepsek, bold: true, size: 20 })] }));
       kepsekSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `NIP. ${d.nipKepsek}`, size: 20 })] }));
 
-      const guruSignChildren = [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Guru Kelas ${d.kelas}`, size: 20 })] })];
+      const guruSignChildren = [
+        new Paragraph({ alignment: AlignmentType.CENTER, text: "" }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Guru Kelas ${d.kelas}`, size: 20 })] })
+      ];
       if (d.ttdGuru) {
         guruSignChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToBytes(d.ttdGuru), transformation: { width: 140, height: 55 } })] }));
       } else {

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Asesmen Diagnostik — SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background-color: #f0fdf4;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .form-card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .form-header-card {
+      border-top: 8px solid #16a34a;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen py-6 px-4">
+
+  <div class="max-w-2xl mx-auto space-y-4">
+
+    <!-- Header ala Google Form -->
+    <div class="form-card form-header-card space-y-2">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-siranuk.png" alt="Logo SIRANUK" onerror="this.style.display='none'" class="w-10 h-10 object-contain rounded-md border border-slate-200 p-0.5 bg-white" />
+        <div>
+          <h1 id="formTitle" class="text-xl font-extrabold text-slate-900 leading-tight">Formulir Asesmen Diagnostik</h1>
+          <p class="text-xs font-semibold text-emerald-700">SDN Ranuklindungan I • Kecamatan Grati, Kabupaten Pasuruan</p>
+        </div>
+      </div>
+      <p id="formDesc" class="text-xs text-slate-600 pt-2 border-t border-slate-200 leading-relaxed">
+        Mohon kesediaan Bapak/Ibu Orang Tua/Wali bersama ananda untuk mengisi formulir ini dengan jujur. Data ini digunakan sebagai dasar pemetaan pembelajaran di kelas.
+      </p>
+      <p class="text-[11px] text-rose-600 font-semibold">* Menunjukkan pertanyaan yang wajib diisi</p>
+    </div>
+
+    <!-- Identitas Siswa & Ortu (Terisi Otomatis dari Link WA) -->
+    <div class="form-card space-y-3">
+      <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Identitas Peserta Didik</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Murid <span class="text-rose-600">*</span></label>
+          <input id="inpNama" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Nama lengkap murid" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas <span class="text-rose-600">*</span></label>
+          <input id="inpKelas" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" readonly />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Orang Tua / Wali <span class="text-rose-600">*</span></label>
+          <input id="inpOrtu" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Nama Bapak / Ibu / Wali" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Diisi Oleh <span class="text-rose-600">*</span></label>
+          <select id="inpPengisi" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Orang Tua / Wali bersama Murid">Orang Tua / Wali bersama Murid</option>
+            <option value="Orang Tua / Wali">Orang Tua / Wali</option>
+            <option value="Murid secara Mandiri">Murid secara Mandiri</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Container Pertanyaan -->
+    <form id="diagForm" class="space-y-4">
+      <div id="questionsContainer" class="space-y-3">
+        <div class="form-card text-center py-8 text-sm text-slate-500">
+          Memuat daftar pertanyaan dari server...
+        </div>
+      </div>
+
+      <!-- Tombol Kirim -->
+      <div id="submitArea" class="hidden flex items-center justify-between gap-3 pt-2">
+        <button type="submit" id="btnSubmit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim Jawaban</span>
+        </button>
+        <button type="button" onclick="resetJawaban()" class="text-xs font-semibold text-emerald-700 hover:underline">
+          Kosongkan formulir
+        </button>
+      </div>
+    </form>
+
+    <!-- Layar Sukses Setelah Kirim -->
+    <div id="successCard" class="hidden form-card form-header-card text-center py-8 space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900">Jawaban Anda Telah Tersimpan</h2>
+      <p class="text-sm text-slate-600">
+        Terima kasih atas kerja sama Bapak/Ibu wali dari ananda <strong id="successNama"></strong>. Data asesmen telah masuk otomatis ke rekap guru kelas.
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbydukmOmm_vZMj-CnuiSwXclUlAZS5IfozPlQABIAllSD3c615RGysfxQSohfxCiAY/exec";
+    const DIAGNOSTIK_SHEET_ID = "1erdM0zbxYmpkZSTxEeIe06oupfbotF4m7trlUFEE4P0";
+
+    const params = new URLSearchParams(window.location.search);
+    const jenis = (params.get("jenis") || "non_kognitif").toLowerCase();
+    const isNonKog = jenis !== "kognitif";
+    const kelasParam = params.get("kelas") || "Kelas 4";
+    const namaParam = params.get("nama") || "";
+    const ortuParam = params.get("ortu") || "";
+
+    let daftarSoal = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      document.getElementById("inpNama").value = namaParam;
+      document.getElementById("inpKelas").value = kelasParam;
+      document.getElementById("inpOrtu").value = ortuParam;
+
+      document.getElementById("formTitle").textContent = isNonKog
+        ? `Asesmen Diagnostik Non-Kognitif (${kelasParam})`
+        : `Asesmen Diagnostik Kognitif (${kelasParam})`;
+
+      muatSoal();
+      document.getElementById("diagForm").addEventListener("submit", kirimJawaban);
+    });
+
+    async function muatSoal() {
+      const container = document.getElementById("questionsContainer");
+      try {
+        const url = `${API_URL}?action=getDiagnostikData&sheetId=${encodeURIComponent(DIAGNOSTIK_SHEET_ID)}&kelas=${encodeURIComponent(kelasParam)}&t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const json = await res.json();
+
+        if (!json || json.status !== "success") {
+          throw new Error(json?.message || "Gagal memuat instrumen.");
+        }
+
+        daftarSoal = isNonKog ? (json.nonKognitif || []) : (json.kognitif || []);
+        if (daftarSoal.length === 0) {
+          container.innerHTML = `<div class="form-card text-center py-6 text-sm text-slate-600">Belum ada butir soal untuk ${kelasParam}.</div>`;
+          return;
+        }
+
+        renderSoal();
+        document.getElementById("submitArea").classList.remove("hidden");
+      } catch (err) {
+        container.innerHTML = `<div class="form-card text-center py-6 text-sm text-rose-600">Gagal memuat soal: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderSoal() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = daftarSoal.map((item, idx) => {
+        const nomor = item.no || (idx + 1);
+        const kategori = item.aspek || item.muatan || "";
+        const tanya = item.pertanyaan || "-";
+        const pilihanRaw = String(item.pilihan || "").trim();
+        const isIsian = !pilihanRaw || pilihanRaw.toLowerCase().includes("isian singkat") || pilihanRaw.toLowerCase().includes("uraian");
+
+        let inputHtml = "";
+        if (isIsian) {
+          inputHtml = `
+            <input type="text" name="q_${idx}" required
+              placeholder="Ketik jawaban Anda di sini..."
+              class="w-full mt-2 px-3 py-2 border-b-2 border-slate-300 focus:border-emerald-600 bg-slate-50/50 text-sm outline-none transition" />
+          `;
+        } else {
+          const opsiList = pilihanRaw.split("/").map(o => o.trim()).filter(Boolean);
+          inputHtml = `
+            <div class="mt-2.5 space-y-2">
+              ${opsiList.map((opsi, oIdx) => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50 cursor-pointer transition text-sm">
+                  <input type="radio" name="q_${idx}" value="${escapeHtml(opsi)}" ${oIdx === 0 ? "required" : ""}
+                    class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0" />
+                  <span>${escapeHtml(opsi)}</span>
+                </label>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="form-card">
+            ${kategori ? `<p class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 mb-1">${escapeHtml(kategori)}</p>` : ""}
+            <p class="text-sm font-semibold text-slate-900 leading-snug">
+              ${nomor}. ${escapeHtml(tanya)} <span class="text-rose-600">*</span>
+            </p>
+            ${inputHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function kirimJawaban(e) {
+      e.preventDefault();
+      const namaMurid = document.getElementById("inpNama").value.trim();
+      const namaOrtu = document.getElementById("inpOrtu").value.trim();
+      const diisiOleh = document.getElementById("inpPengisi").value;
+
+      if (!namaMurid) {
+        alert("Nama murid wajib diisi.");
+        return;
+      }
+
+      const jawaban = daftarSoal.map((_, idx) => {
+        const checkedRadio = document.querySelector(`input[name="q_${idx}"][type="radio"]:checked`);
+        if (checkedRadio) return checkedRadio.value;
+        const textInput = document.querySelector(`input[name="q_${idx}"][type="text"]`);
+        return textInput ? textInput.value.trim() : "-";
+      });
+
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.innerHTML = `<span>Mengirim...</span>`;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "submitJawabanDiagnostik",
+            jenis: isNonKog ? "non_kognitif" : "kognitif",
+            kelas: kelasParam,
+            namaMurid: namaMurid,
+            namaOrtu: namaOrtu,
+            diisiOleh: diisiOleh,
+            jawaban: jawaban
+          })
+        });
+
+        const result = await res.json();
+        if (result && result.status === "success") {
+          document.getElementById("diagForm").classList.add("hidden");
+          document.getElementById("successNama").textContent = namaMurid;
+          document.getElementById("successCard").classList.remove("hidden");
+          lucide.createIcons();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          throw new Error(result?.message || "Gagal menyimpan jawaban ke spreadsheet.");
+        }
+      } catch (err) {
+        alert("Terjadi kendala saat mengirim: " + err.message);
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Kirim Jawaban</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    function resetJawaban() {
+      if (confirm("Kosongkan semua jawaban yang sudah dipilih?")) {
+        document.getElementById("diagForm").reset();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

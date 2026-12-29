@@ -145,7 +145,7 @@
         <div>
           <h3 class="text-base font-bold text-slate-900">Daftar Peserta Didik &amp; Distribusi Formulir</h3>
           <p class="text-xs text-slate-500 mt-0.5">
-            Klik tombol biru <strong>Non-Kognitif</strong> atau <strong>Kognitif</strong> di atas tabel untuk menyiapkan formulir. Tombol otomatis berubah <strong class="text-emerald-700">hijau</strong> setelah berhasil dibuat.
+            Klik tombol biru <strong>Non-Kognitif</strong> atau <strong>Kognitif</strong> untuk membuat spreadsheet rekap (sheet Non-Kognitif &amp; Kognitif) dan menyimpan ID otomatis di <code>code.gs</code>. Tombol berubah <strong class="text-emerald-700">hijau</strong> jika sudah berhasil dibuat.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 no-print">
@@ -172,6 +172,27 @@
       <div id="infoBanner" class="text-xs px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-center justify-between gap-2 no-print">
         <span id="infoBannerText">Menghubungkan ke spreadsheet data_siswa &amp; instrumen asesmen...</span>
         <button type="button" onclick="muatDataDiagnostik()" class="font-bold underline hover:text-blue-700 shrink-0">Muat Ulang</button>
+      </div>
+
+      <!-- Info ID Spreadsheet Rekap Jawaban (Otomatis Tersimpan di code.gs) -->
+      <div id="rekapSheetBox" class="hidden text-xs px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+        <div>
+          <p class="font-bold flex items-center gap-1.5">
+            <i data-lucide="sheet" class="w-4 h-4 text-emerald-700"></i>
+            Spreadsheet Rekap Jawaban (Tersimpan Otomatis di code.gs)
+          </p>
+          <p class="mt-0.5 break-all">
+            ID Spreadsheet: <code id="rekapSheetIdText" class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-bold text-emerald-800">-</code>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="salinRekapSheetId()" class="btn-interactive px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
+            Salin ID
+          </button>
+          <a id="btnOpenRekapSheet" href="#" target="_blank" class="btn-interactive px-3 py-1.5 rounded-lg bg-white border border-emerald-400 text-emerald-800 font-bold">
+            Buka Sheet
+          </a>
+        </div>
       </div>
 
       <!-- Tabel Data Siswa (Garis Hitam, Header Hijau) -->
@@ -225,7 +246,7 @@
   </div>
 
   <script>
-    // Ganti dengan URL Web App Google Apps Script terbaru Anda
+    // URL Web App Google Apps Script SIRANUK Anda
     const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
     const DIAGNOSTIK_SHEET_ID = "1erdM0zbxYmpkZSTxEeIe06oupfbotF4m7trlUFEE4P0";
 
@@ -242,6 +263,8 @@
       non_kognitif: false,
       kognitif: false
     };
+    let savedRekapSheetId = "";
+    let savedRekapSheetUrl = "";
     let modalPlainText = "";
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -249,11 +272,13 @@
       initSso();
       restoreButtonStatus();
       muatDataDiagnostik();
+      cekRekapSheetTersimpan();
 
       document.getElementById("selectKelas").addEventListener("change", (e) => {
         activeTeacher.kelas = e.target.value;
         restoreButtonStatus();
         muatDataDiagnostik();
+        cekRekapSheetTersimpan();
       });
     });
 
@@ -322,6 +347,36 @@
       }
     }
 
+    function tampilkanRekapSheetBox(id, url) {
+      if (!id) return;
+      savedRekapSheetId = id;
+      savedRekapSheetUrl = url || `https://docs.google.com/spreadsheets/d/${id}/edit`;
+      document.getElementById("rekapSheetIdText").textContent = savedRekapSheetId;
+      document.getElementById("btnOpenRekapSheet").href = savedRekapSheetUrl;
+      document.getElementById("rekapSheetBox").classList.remove("hidden");
+    }
+
+    function salinRekapSheetId() {
+      if (!savedRekapSheetId) return;
+      navigator.clipboard.writeText(savedRekapSheetId).then(() => {
+        alert("ID Spreadsheet Rekap berhasil disalin!");
+      });
+    }
+
+    async function cekRekapSheetTersimpan() {
+      try {
+        const res = await fetch(`${API_URL}?action=getSavedRekapDiagnostik&kelas=${encodeURIComponent(activeTeacher.kelas)}&t=${Date.now()}`, { cache: "no-store" });
+        const json = await res.json();
+        if (json && json.status === "success" && json.spreadsheetId) {
+          tampilkanRekapSheetBox(json.spreadsheetId, json.spreadsheetUrl);
+        } else {
+          document.getElementById("rekapSheetBox").classList.add("hidden");
+        }
+      } catch (err) {
+        console.warn("Belum ada ID rekap tersimpan:", err);
+      }
+    }
+
     async function muatDataDiagnostik() {
       const bannerText = document.getElementById("infoBannerText");
       bannerText.textContent = `Memuat data_siswa & instrumen ${activeTeacher.kelas}...`;
@@ -337,13 +392,16 @@
           dataSiswa = json.siswa || [];
           instrumenNonKognitif = json.nonKognitif || [];
           instrumenKognitif = json.kognitif || [];
+          if (json.rekapSpreadsheetId) {
+            tampilkanRekapSheetBox(json.rekapSpreadsheetId, json.rekapSpreadsheetUrl);
+          }
           renderTabelSiswa();
           bannerText.textContent = `Terhubung: ${dataSiswa.length} murid (${activeTeacher.kelas}) • ${instrumenNonKognitif.length} butir Non-Kognitif • ${instrumenKognitif.length} soal Kognitif.`;
         } else {
           throw new Error(json?.message || "Respons backend belum menyediakan aksi getDiagnostikData.");
         }
       } catch (err) {
-        bannerText.textContent = `Mode siap pakai (pastikan code.gs sudah di-deploy dengan aksi getDiagnostikData): ${err.message}`;
+        bannerText.textContent = `Mode siap pakai (pastikan code.gs terbaru sudah di-deploy): ${err.message}`;
         renderTabelSiswa();
       }
     }
@@ -384,24 +442,53 @@
       lucide.createIcons();
     }
 
-    function buatAtauBukaFormulir(jenis) {
+    async function buatAtauBukaFormulir(jenis) {
       const isNonKog = jenis === "non_kognitif";
       const list = isNonKog ? instrumenNonKognitif : instrumenKognitif;
       const judul = isNonKog
         ? `Formulir Asesmen Diagnostik Non-Kognitif (${activeTeacher.kelas})`
         : `Formulir Asesmen Diagnostik Kognitif (${activeTeacher.kelas})`;
 
-      // Tandai berhasil dibuat & ubah warna tombol menjadi hijau
-      formStatus[jenis] = true;
-      saveButtonStatus();
+      const btn = document.getElementById(isNonKog ? "btnFormNonKognitif" : "btnFormKognitif");
+      const lbl = document.getElementById(isNonKog ? "labelBtnNonKog" : "labelBtnKog");
+      btn.disabled = true;
+      lbl.textContent = "Membuat Sheet...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "createRekapDiagnostik",
+            kelas: activeTeacher.kelas,
+            namaGuru: activeTeacher.nama,
+            namaSekolah: activeTeacher.sekolah,
+            jenis: jenis
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === "success") {
+          tampilkanRekapSheetBox(result.spreadsheetId, result.spreadsheetUrl);
+          formStatus[jenis] = true;
+          saveButtonStatus();
+        } else {
+          alert("Gagal membuat Spreadsheet Rekap: " + (result?.message || "Periksa deploy code.gs"));
+        }
+      } catch (err) {
+        alert("Kendala koneksi saat membuat Spreadsheet Rekap: " + err.message);
+      } finally {
+        btn.disabled = false;
+        applyButtonColors();
+      }
 
       document.getElementById("modalFormTitle").textContent = judul;
       document.getElementById("modalFormSub").textContent = `SDN Ranuklindungan I • ${activeTeacher.nama}`;
-      document.getElementById("modalFormStatus").textContent = "Status: Formulir berhasil dibuat (tombol kini berwarna hijau).";
+      document.getElementById("modalFormStatus").textContent = savedRekapSheetId
+        ? `Spreadsheet Rekap aktif • ID tersimpan di code.gs: ${savedRekapSheetId}`
+        : "Status: Formulir berhasil disiapkan.";
 
       const body = document.getElementById("modalFormBody");
       if (!list || list.length === 0) {
-        body.innerHTML = `<p class="text-slate-600">Instrumen ${isNonKog ? "Non-Kognitif" : "Kognitif"} berhasil ditandai siap untuk ${activeTeacher.kelas}. Data pertanyaan akan otomatis muncul setelah <code>code.gs</code> terhubung ke sheet <strong>${activeTeacher.kelas}</strong>.</p>`;
+        body.innerHTML = `<p class="text-slate-600">Instrumen ${isNonKog ? "Non-Kognitif" : "Kognitif"} berhasil ditandai siap untuk ${activeTeacher.kelas}.</p>`;
         modalPlainText = `${judul}\nSDN Ranuklindungan I\n`;
       } else {
         let lines = [`*${judul}*`, `SDN Ranuklindungan I`, `--------------------------------`, ``];

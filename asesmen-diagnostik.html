@@ -145,7 +145,7 @@
         <div>
           <h3 class="text-base font-bold text-slate-900">Daftar Peserta Didik &amp; Distribusi Formulir</h3>
           <p class="text-xs text-slate-500 mt-0.5">
-            Klik tombol biru <strong>Non-Kognitif</strong> atau <strong>Kognitif</strong> untuk membuat spreadsheet rekap (sheet Non-Kognitif &amp; Kognitif) dan menyimpan ID otomatis di <code>code.gs</code>. Tombol berubah <strong class="text-emerald-700">hijau</strong> jika sudah berhasil dibuat.
+            Klik tombol biru <strong>Non-Kognitif</strong> atau <strong>Kognitif</strong> untuk membuat spreadsheet rekap (sheet Non-Kognitif &amp; Kognitif) dan menyimpan ID otomatis di backend. Tombol berubah <strong class="text-emerald-700">hijau</strong> jika sudah berhasil dibuat.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 no-print">
@@ -174,12 +174,12 @@
         <button type="button" onclick="muatDataDiagnostik()" class="font-bold underline hover:text-blue-700 shrink-0">Muat Ulang</button>
       </div>
 
-      <!-- Info ID Spreadsheet Rekap Jawaban (Otomatis Tersimpan di code.gs) -->
+      <!-- Info ID Spreadsheet Rekap Jawaban (Otomatis Tersimpan di code-diagnostik.gs) -->
       <div id="rekapSheetBox" class="hidden text-xs px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
         <div>
           <p class="font-bold flex items-center gap-1.5">
             <i data-lucide="sheet" class="w-4 h-4 text-emerald-700"></i>
-            Spreadsheet Rekap Jawaban (Tersimpan Otomatis di code.gs)
+            Spreadsheet Rekap Jawaban (Tersimpan Otomatis di Backend)
           </p>
           <p class="mt-0.5 break-all">
             ID Spreadsheet: <code id="rekapSheetIdText" class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-bold text-emerald-800">-</code>
@@ -246,8 +246,8 @@
   </div>
 
   <script>
-    // URL Web App Google Apps Script SIRANUK Anda
-    const API_URL = "https://script.google.com/macros/s/AKfycbyxtg9h6J2biPH-XmKGJ_rw1E-n2Z7bgQvxzadfGX6IEv4oZaW0e5MLytWllIDpSfU/exec";
+    // URL Web App Google Apps Script MANDIRI khusus Asesmen Diagnostik
+    const API_URL = "https://script.google.com/macros/s/AKfycbydukmOmm_vZMj-CnuiSwXclUlAZS5IfozPlQABIAllSD3c615RGysfxQSohfxCiAY/exec";
     const DIAGNOSTIK_SHEET_ID = "1erdM0zbxYmpkZSTxEeIe06oupfbotF4m7trlUFEE4P0";
 
     let activeTeacher = {
@@ -401,7 +401,7 @@
           throw new Error(json?.message || "Respons backend belum menyediakan aksi getDiagnostikData.");
         }
       } catch (err) {
-        bannerText.textContent = `Mode siap pakai (pastikan code.gs terbaru sudah di-deploy): ${err.message}`;
+        bannerText.textContent = `Kendala koneksi ke backend Asesmen Diagnostik: ${err.message}`;
         renderTabelSiswa();
       }
     }
@@ -471,7 +471,7 @@
           formStatus[jenis] = true;
           saveButtonStatus();
         } else {
-          alert("Gagal membuat Spreadsheet Rekap: " + (result?.message || "Periksa deploy code.gs"));
+          alert("Gagal membuat Spreadsheet Rekap: " + (result?.message || "Periksa deploy code-diagnostik.gs"));
         }
       } catch (err) {
         alert("Kendala koneksi saat membuat Spreadsheet Rekap: " + err.message);
@@ -483,7 +483,7 @@
       document.getElementById("modalFormTitle").textContent = judul;
       document.getElementById("modalFormSub").textContent = `SDN Ranuklindungan I • ${activeTeacher.nama}`;
       document.getElementById("modalFormStatus").textContent = savedRekapSheetId
-        ? `Spreadsheet Rekap aktif • ID tersimpan di code.gs: ${savedRekapSheetId}`
+        ? `Spreadsheet Rekap aktif • ID tersimpan di backend: ${savedRekapSheetId}`
         : "Status: Formulir berhasil disiapkan.";
 
       const body = document.getElementById("modalFormBody");
